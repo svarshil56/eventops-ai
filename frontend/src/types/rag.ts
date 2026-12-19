@@ -26,10 +26,50 @@ export interface RagSearchResponse {
   results: RagSearchResultItem[];
 }
 
+export type AnswerStatus =
+  | "ANSWERED"
+  | "INSUFFICIENT_EVIDENCE"
+  | "CONFLICTING_EVIDENCE"
+  | "GENERATION_FAILED";
+
+export interface RagAskRequest {
+  question: string;
+  top_k?: number;
+  event_id?: string;
+  document_type?: string;
+}
+
+export interface CitationItem {
+  document_id: string;
+  document_name: string;
+  chunk_id: string;
+  page_number: number | null;
+  page_end: number | null;
+  event_id: string | null;
+  source_reference: string;
+}
+
+export interface RagAskResponse {
+  question: string;
+  status: AnswerStatus;
+  answer: string;
+  abstained: boolean;
+  conflict_detected: boolean;
+  citations: CitationItem[];
+  invalid_citations_removed: number;
+  prompt_version: string;
+  model_name: string | null;
+  retrieval_latency_ms: number;
+  generation_latency_ms: number | null;
+}
+
 export interface ChatTurn {
   id: string;
   role: "user" | "assistant";
   content: string;
+  status?: AnswerStatus;
+  conflictDetected?: boolean;
+  answerCitations?: CitationItem[];
   citations?: RagSearchResultItem[];
   error?: string;
 }

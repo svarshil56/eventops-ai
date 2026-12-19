@@ -10,6 +10,7 @@ export const env = {
   endpoints: {
     health: `${apiBaseUrl}/health`,
     ragSearch: `${apiBaseUrl}/api/rag/search`,
+    ragAsk: `${apiBaseUrl}/api/rag/ask`,
     ragHealth: `${apiBaseUrl}/api/rag/health`,
   },
 } as const;

@@ -1,12 +1,17 @@
 import { env } from "@/lib/env";
-import type { RagSearchRequest, RagSearchResponse } from "@/types/rag";
+import type {
+  RagAskRequest,
+  RagAskResponse,
+  RagSearchRequest,
+  RagSearchResponse,
+} from "@/types/rag";
 
-export async function searchDocuments(payload: RagSearchRequest): Promise<RagSearchResponse> {
+async function postJson<TResponse>(url: string, payload: unknown): Promise<TResponse> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), env.requestTimeoutMs);
 
   try {
-    const response = await fetch(env.endpoints.ragSearch, {
+    const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -14,7 +19,7 @@ export async function searchDocuments(payload: RagSearchRequest): Promise<RagSea
     });
 
     if (!response.ok) {
-      let detail = `Search request failed (${response.status}).`;
+      let detail = `Request failed (${response.status}).`;
       try {
         const body = (await response.json()) as { detail?: string };
         if (body.detail) {
@@ -26,13 +31,21 @@ export async function searchDocuments(payload: RagSearchRequest): Promise<RagSea
       throw new Error(detail);
     }
 
-    return (await response.json()) as RagSearchResponse;
+    return (await response.json()) as TResponse;
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
-      throw new Error("Search request timed out. Please try again.");
+      throw new Error("Request timed out. Please try again.");
     }
     throw err;
   } finally {
     clearTimeout(timer);
   }
+}
+
+export function searchDocuments(payload: RagSearchRequest): Promise<RagSearchResponse> {
+  return postJson<RagSearchResponse>(env.endpoints.ragSearch, payload);
+}
+
+export function askQuestion(payload: RagAskRequest): Promise<RagAskResponse> {
+  return postJson<RagAskResponse>(env.endpoints.ragAsk, payload);
 }

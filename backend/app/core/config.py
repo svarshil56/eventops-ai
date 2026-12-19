@@ -45,7 +45,12 @@ class Settings(BaseSettings):
 
     # LLM (Phase 4+)
     hf_token: SecretStr | None = None
-    llm_model_name: str | None = None
+    llm_model_name: str = "mistralai/Mistral-7B-Instruct-v0.3"
+    llm_temperature: float = Field(default=0.1, ge=0.0, le=2.0)
+    llm_max_output_tokens: int = Field(default=512, ge=32, le=4096)
+    llm_timeout_seconds: float = Field(default=30.0, gt=0.0, le=120.0)
+    rag_min_evidence_chunks: int = Field(default=1, ge=1, le=20)
+    rag_min_relevance_score: float = Field(default=0.0, ge=-10.0, le=10.0)
 
     # RAG Configuration
     rag_top_k: int = Field(default=5, ge=1, le=50)

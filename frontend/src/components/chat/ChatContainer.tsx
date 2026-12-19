@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { searchDocuments } from "@/services/rag";
+import { askQuestion } from "@/services/rag";
 import type { ChatTurn } from "@/types/rag";
 import { ChatInput } from "./ChatInput";
 import { ChatMessage } from "./ChatMessage";
@@ -25,8 +25,8 @@ export function ChatContainer() {
     setLoading(true);
 
     try {
-      const response = await searchDocuments({
-        query,
+      const response = await askQuestion({
+        question: query,
         top_k: 5,
         event_id: eventId.trim() || undefined,
         document_type: documentType || undefined,
@@ -35,11 +35,10 @@ export function ChatContainer() {
       const assistantTurn: ChatTurn = {
         id: `a-${Date.now()}`,
         role: "assistant",
-        content:
-          response.results.length > 0
-            ? `Retrieved ${response.results.length} matching chunk(s) (dense retrieval baseline — no LLM synthesis yet).`
-            : "No matching document chunks were found for this query and filter selection.",
-        citations: response.results,
+        content: response.answer,
+        status: response.status,
+        conflictDetected: response.conflict_detected,
+        answerCitations: response.citations,
       };
       setTurns((prev) => [...prev, assistantTurn]);
     } catch (err) {

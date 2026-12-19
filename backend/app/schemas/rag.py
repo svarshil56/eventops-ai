@@ -88,3 +88,40 @@ class RagHealthResponse(BaseModel):
     chunk_size_tokens: int
     chunk_overlap_tokens: int
     ready: bool
+
+
+class RagAskRequest(BaseModel):
+    """Request payload for grounded answer generation."""
+
+    question: str = Field(min_length=1, max_length=2000, description="Organiser question.")
+    top_k: int | None = Field(default=None, ge=1, le=20)
+    event_id: str | None = Field(default=None, max_length=128)
+    document_type: str | None = Field(default=None, max_length=64)
+
+
+class CitationSchema(BaseModel):
+    """Verified citation mapped strictly to a retrieved chunk."""
+
+    document_id: str
+    document_name: str
+    chunk_id: str
+    page_number: int | None = None
+    page_end: int | None = None
+    event_id: str | None = None
+    source_reference: str
+
+
+class RagAskResponse(BaseModel):
+    """Structured grounded answer response returned by POST /api/rag/ask."""
+
+    question: str
+    status: str
+    answer: str
+    abstained: bool
+    conflict_detected: bool
+    citations: list[CitationSchema]
+    invalid_citations_removed: int
+    prompt_version: str
+    model_name: str | None = None
+    retrieval_latency_ms: float
+    generation_latency_ms: float | None = None

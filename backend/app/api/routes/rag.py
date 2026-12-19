@@ -3,22 +3,29 @@
 from __future__ import annotations
 
 import secrets
+import time
 from pathlib import Path
 
 from fastapi import APIRouter, Header, HTTPException, status
 
 from app.api.dependencies import SettingsDep
 from app.rag.embeddings.base import EmbeddingError
+from app.rag.generation.base import LLMProviderError
 from app.rag.ingestion.loaders import DocumentLoadError
 from app.rag.service import (
+    build_answer_generator,
     build_dense_retriever,
     build_embedder,
+    build_hybrid_retriever,
     build_ingestion_pipeline,
     build_pinecone_store,
 )
 from app.rag.vector_store.base import VectorStoreError
 from app.schemas.rag import (
+    CitationSchema,
     DocumentIngestionResultSchema,
+    RagAskRequest,
+    RagAskResponse,
     RagHealthResponse,
     RagIngestRequest,
     RagIngestResponse,
@@ -179,4 +186,55 @@ def search_documents(
             )
             for m in matches
         ],
+    )
+
+
+@router.post("/ask", response_model=RagAskResponse, summary="Grounded RAG answer generation")
+def ask_question(
+    payload: RagAskRequest,
+    settings: SettingsDep,
+) -> RagAskResponse:
+    """Retrieve evidence via hybrid RAG and generate a strictly cited answer."""
+    top_k = payload.top_k if payload.top_k is not None else settings.rag_top_k
+    retrieval_start = time.perf_counter()
+    try:
+        retriever = build_hybrid_retriever(settings)
+        chunks = retriever.search(
+            payload.question,
+            top_k=top_k,
+            event_id=payload.event_id,
+            document_type=payload.document_type,
+        )
+        retrieval_latency_ms = round((time.perf_counter() - retrieval_start) * 1000, 2)
+        generator = build_answer_generator(settings)
+    except (EmbeddingError, VectorStoreError, LLMProviderError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+    result = generator.generate_answer(payload.question, chunks)
+    return RagAskResponse(
+        question=payload.question,
+        status=result.status.value,
+        answer=result.answer,
+        abstained=result.abstained,
+        conflict_detected=result.conflict_detected,
+        citations=[
+            CitationSchema(
+                document_id=c.document_id,
+                document_name=c.document_name,
+                chunk_id=c.chunk_id,
+                page_number=c.page_number,
+                page_end=c.page_end,
+                event_id=c.event_id,
+                source_reference=c.source_reference,
+            )
+            for c in result.citations
+        ],
+        invalid_citations_removed=result.invalid_citations_removed,
+        prompt_version=result.prompt_version,
+        model_name=result.model_name,
+        retrieval_latency_ms=retrieval_latency_ms,
+        generation_latency_ms=result.generation_latency_ms,
     )
