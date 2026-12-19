@@ -1,0 +1,94 @@
+"""Factory wiring EventOpsOrchestrator cleanly to existing subsystem services."""
+
+from __future__ import annotations
+
+from app.alerts.service import get_alert_repository, get_monitoring_scheduler
+from app.core.config import Settings
+from app.database.connection import DatabaseError
+from app.intelligence.service import build_sql_tools
+from app.orchestration.orchestrator import EventOpsOrchestrator
+from app.orchestration.schemas import ServiceStatusItem, SystemStatusResponse
+from app.rag.generation.base import LLMProviderError
+from app.rag.service import build_answer_generator, build_hybrid_retriever
+from app.rag.vector_store.base import VectorStoreError
+
+
+def build_orchestrator(settings: Settings) -> EventOpsOrchestrator:
+    """Assemble EventOpsOrchestrator reusing existing service builders without crashing."""
+    sql_tools = None
+    sql_error = None
+    try:
+        sql_tools = build_sql_tools(settings)
+    except DatabaseError:
+        sql_error = "Live database is not configured."
+
+    retriever = None
+    answer_generator = None
+    rag_error = None
+    try:
+        retriever = build_hybrid_retriever(settings)
+        answer_generator = build_answer_generator(settings)
+    except (VectorStoreError, LLMProviderError):
+        rag_error = "Document RAG pipeline or LLM provider is not configured."
+
+    db_configured = bool(settings.database_url and settings.database_url.get_secret_value())
+    return EventOpsOrchestrator(
+        sql_tools=sql_tools,
+        sql_error_message=sql_error,
+        retriever=retriever,
+        answer_generator=answer_generator,
+        rag_error_message=rag_error,
+        alert_repository=get_alert_repository(),
+        alerts_db_configured=db_configured,
+    )
+
+
+def build_system_status(settings: Settings) -> SystemStatusResponse:
+    """Report honest readiness without claiming unconfigured services are operational."""
+    db_configured = bool(settings.database_url and settings.database_url.get_secret_value())
+    pinecone_configured = bool(
+        settings.pinecone_api_key
+        and settings.pinecone_api_key.get_secret_value()
+        and settings.pinecone_index_name
+    )
+    hf_configured = bool(settings.hf_token and settings.hf_token.get_secret_value())
+    scheduler = get_monitoring_scheduler()
+
+    return SystemStatusResponse(
+        services=[
+            ServiceStatusItem(
+                name="Backend API",
+                configured=True,
+                operational=True,
+                detail="FastAPI running",
+            ),
+            ServiceStatusItem(
+                name="Neon PostgreSQL",
+                configured=db_configured,
+                operational=False,
+                detail="Configured (unverified)" if db_configured else "DATABASE_URL not set",
+            ),
+            ServiceStatusItem(
+                name="Pinecone Vector DB",
+                configured=pinecone_configured,
+                operational=False,
+                detail=(
+                    "Configured (unverified)"
+                    if pinecone_configured
+                    else "PINECONE_API_KEY / index not set"
+                ),
+            ),
+            ServiceStatusItem(
+                name="LLM Provider",
+                configured=hf_configured,
+                operational=False,
+                detail="Configured (unverified)" if hf_configured else "HF_TOKEN not set",
+            ),
+            ServiceStatusItem(
+                name="Monitoring Worker",
+                configured=True,
+                operational=scheduler.is_running,
+                detail="Running" if scheduler.is_running else "Stopped (awaiting DB)",
+            ),
+        ]
+    )

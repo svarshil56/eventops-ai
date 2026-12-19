@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { queryIntelligence } from "@/services/rag";
-import type { ChatTurn } from "@/types/rag";
+import { queryAssistant } from "@/services/assistant";
+import type { ChatTurn, SourceType } from "@/types/rag";
 import { ChatInput } from "./ChatInput";
 import { ChatMessage } from "./ChatMessage";
 import { EventFilter } from "./EventFilter";
 import { LoadingIndicator } from "./LoadingIndicator";
+
+const INTENT_TO_SOURCE: Record<string, SourceType> = {
+  DATABASE_QUERY: "database",
+  DOCUMENT_QUERY: "document",
+  COMBINED_QUERY: "combined",
+  ALERT_QUERY: "database",
+  UNSUPPORTED_QUERY: "unsupported",
+};
 
 export function ChatContainer() {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
@@ -16,6 +24,11 @@ export function ChatContainer() {
   const [documentType, setDocumentType] = useState("");
 
   async function handleSearch(query: string) {
+    const recentUserContext = turns
+      .filter((t) => t.role === "user")
+      .slice(-5)
+      .map((t) => t.content);
+
     const userTurn: ChatTurn = {
       id: `u-${Date.now()}`,
       role: "user",
@@ -25,25 +38,30 @@ export function ChatContainer() {
     setLoading(true);
 
     try {
-      const response = await queryIntelligence({
+      const response = await queryAssistant({
         question: query,
+        context_messages: recentUserContext,
         top_k: 5,
         document_type: documentType || undefined,
       });
+
+      const docSource = response.sources.documents;
+      const dbSource = response.sources.database;
 
       const assistantTurn: ChatTurn = {
         id: `a-${Date.now()}`,
         role: "assistant",
         content: response.answer,
-        sourceType: response.source_type,
-        dataRetrievedAt: response.data_retrieved_at,
-        metrics: response.metrics,
+        sourceType: INTENT_TO_SOURCE[response.intent] ?? "unsupported",
+        dataRetrievedAt: dbSource?.retrieved_at ?? null,
+        metrics: dbSource?.metrics,
         warnings: response.warnings,
-        answerCitations: response.citations,
+        conflictDetected: docSource?.conflict_detected,
+        answerCitations: docSource?.citations,
       };
       setTurns((prev) => [...prev, assistantTurn]);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Unable to reach backend search API.";
+      const message = err instanceof Error ? err.message : "Unable to reach EventOps AI backend.";
       setTurns((prev) => [
         ...prev,
         {
@@ -67,8 +85,8 @@ export function ChatContainer() {
               EventOps AI
             </Link>
             <p className="mt-1 text-xs text-slate-400">
-              Phase 2 dense retrieval explorer. Queries return ranked source chunks without LLM
-              answer generation.
+              Unified assistant routing across live SQL metrics, document-grounded RAG, and
+              capacity alerts.
             </p>
           </div>
 
@@ -79,9 +97,10 @@ export function ChatContainer() {
             onDocumentTypeChange={setDocumentType}
           />
 
-          <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-3 text-xs text-slate-400">
-            Tip: Results require indexed documents in Pinecone and a reachable FastAPI backend on
-            port 8000.
+          <div className="space-y-2 text-xs">
+            <Link href="/alerts" className="block text-sky-400 hover:text-sky-300">
+              View Alerts Dashboard →
+            </Link>
           </div>
         </div>
       </aside>
@@ -90,10 +109,10 @@ export function ChatContainer() {
         <div className="flex-1 space-y-4 overflow-y-auto p-6">
           {turns.length === 0 ? (
             <div className="mx-auto max-w-xl rounded-xl border border-slate-800 bg-slate-900/40 p-6 text-center">
-              <h1 className="text-lg font-medium text-white">Search Event Documents</h1>
+              <h1 className="text-lg font-medium text-white">EventOps AI Assistant</h1>
               <p className="mt-2 text-sm text-slate-400">
-                Enter an organiser question below to inspect the top-5 retrieved chunks and source
-                metadata from <code className="text-slate-200">POST /api/rag/search</code>.
+                Ask about event rulebooks, live registration counts, or active capacity alerts via{" "}
+                <code className="text-slate-200">POST /api/assistant/query</code>.
               </p>
             </div>
           ) : (

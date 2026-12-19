@@ -1,0 +1,188 @@
+"""Unified response composer preserving explicit source attribution and partial failures."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from app.alerts.models import AlertRecord
+from app.intelligence.sql_tools import SQLToolResult
+from app.orchestration.execution_plan import ExecutionPlan
+from app.orchestration.intent_classifier import AssistantIntent
+from app.rag.generation.answer_generator import GroundedAnswer
+
+
+@dataclass(frozen=True)
+class OrchestratedResponse:
+    """Final response returned by EventOpsOrchestrator and POST /api/assistant/query."""
+
+    request_id: str
+    intent: str
+    answer: str
+    status: str  # "success" | "partial" | "unavailable" | "unsupported"
+    sources: dict[str, Any]
+    execution: dict[str, Any]
+    latencies_ms: dict[str, float] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
+
+
+def _summarize_sql(sql_result: SQLToolResult) -> str:
+    if not sql_result.rows:
+        return "Live database information: No matching records found."
+    first = sql_result.rows[0]
+    if "registration_count" in first and len(sql_result.rows) == 1:
+        name = first.get("event_name", "the event")
+        count = first["registration_count"]
+        if "utilisation_pct" in first and first.get("capacity") is not None:
+            return (
+                f"Live database information: {name} has {count} registrations / "
+                f"{first['capacity']} capacity ({first['utilisation_pct']}% utilisation)."
+            )
+        return f"Live database information: {name} currently has {count} registration(s)."
+    return f"Live database information: Retrieved {len(sql_result.rows)} record(s)."
+
+
+def _summarize_alerts(alerts: list[AlertRecord]) -> str:
+    if not alerts:
+        return "No active alerts. All monitored events are currently below the warning threshold."
+    items = "; ".join(f"{a.event_name} ({a.current_utilisation:.2f}%)" for a in alerts[:5])
+    return f"Active registration capacity alerts ({len(alerts)}): {items}."
+
+
+def compose_assistant_response(
+    *,
+    request_id: str,
+    plan: ExecutionPlan,
+    sql_result: SQLToolResult | None = None,
+    sql_error: str | None = None,
+    rag_answer: GroundedAnswer | None = None,
+    rag_error: str | None = None,
+    alerts: list[AlertRecord] | None = None,
+    alerts_error: str | None = None,
+    latencies_ms: dict[str, float] | None = None,
+    database_executed: bool = False,
+    rag_executed: bool = False,
+    alerts_executed: bool = False,
+) -> OrchestratedResponse:
+    """Compose unified answer keeping DB, RAG, and Alert outputs strictly attributed."""
+    warnings: list[str] = []
+    sources: dict[str, Any] = {}
+    sections: list[str] = []
+
+    if plan.intent == AssistantIntent.UNSUPPORTED_QUERY:
+        return OrchestratedResponse(
+            request_id=request_id,
+            intent=plan.intent.value,
+            answer=(
+                "I can only help with event documents/policies, live registration and capacity "
+                "metrics, and proactive capacity alerts."
+            ),
+            status="unsupported",
+            sources={},
+            execution={
+                "database_executed": False,
+                "rag_executed": False,
+                "alerts_executed": False,
+                "resolved_from_context": plan.resolved_from_context,
+            },
+            latencies_ms=latencies_ms or {},
+        )
+
+    if plan.execute_database:
+        if sql_result is not None:
+            sections.append(_summarize_sql(sql_result))
+            sources["database"] = {
+                "status": "success",
+                "retrieved_at": sql_result.retrieved_at,
+                "metrics": sql_result.rows,
+                "schema_validated": sql_result.schema_validated,
+            }
+            if not sql_result.schema_validated:
+                warnings.append("SQL template schema not yet verified against live Neon.")
+        else:
+            err = sql_error or "Live database information could not be retrieved."
+            warnings.append(err)
+            sources["database"] = {"status": "error", "error": err, "metrics": []}
+
+    if plan.execute_rag:
+        if rag_answer is not None:
+            sections.append(f"Policy information: {rag_answer.answer}")
+            sources["documents"] = {
+                "status": rag_answer.status.value,
+                "abstained": rag_answer.abstained,
+                "conflict_detected": rag_answer.conflict_detected,
+                "citations": [
+                    {
+                        "document_id": c.document_id,
+                        "document_name": c.document_name,
+                        "chunk_id": c.chunk_id,
+                        "page_number": c.page_number,
+                        "page_end": c.page_end,
+                        "event_id": c.event_id,
+                        "source_reference": c.source_reference,
+                    }
+                    for c in rag_answer.citations
+                ],
+            }
+        else:
+            err = rag_error or "Document knowledge base is currently unavailable."
+            warnings.append(err)
+            sources["documents"] = {"status": "error", "error": err, "citations": []}
+
+    if plan.execute_alerts:
+        if alerts is not None:
+            sections.append(_summarize_alerts(alerts))
+            sources["alerts"] = {
+                "status": "success",
+                "active_count": len(alerts),
+                "alerts": [
+                    {
+                        "alert_id": a.alert_id,
+                        "event_id": a.event_id,
+                        "event_name": a.event_name,
+                        "current_utilisation": a.current_utilisation,
+                        "status": a.status.value,
+                        "message": a.message,
+                    }
+                    for a in alerts
+                ],
+            }
+        else:
+            err = alerts_error or "Alert monitoring data is currently unavailable."
+            warnings.append(err)
+            sources["alerts"] = {"status": "error", "error": err, "alerts": []}
+
+    succeeded_count = sum(
+        [
+            sql_result is not None,
+            rag_answer is not None,
+            alerts is not None,
+        ]
+    )
+    planned_count = sum([plan.execute_database, plan.execute_rag, plan.execute_alerts])
+
+    if succeeded_count == 0:
+        status = "unavailable"
+        answer = "Required EventOps AI data sources are currently unavailable."
+    elif succeeded_count < planned_count:
+        status = "partial"
+        answer = " ".join(sections)
+    else:
+        status = "success"
+        answer = " ".join(sections)
+
+    return OrchestratedResponse(
+        request_id=request_id,
+        intent=plan.intent.value,
+        answer=answer,
+        status=status,
+        sources=sources,
+        execution={
+            "database_executed": database_executed,
+            "rag_executed": rag_executed,
+            "alerts_executed": alerts_executed,
+            "resolved_from_context": plan.resolved_from_context,
+        },
+        latencies_ms=latencies_ms or {},
+        warnings=warnings,
+    )

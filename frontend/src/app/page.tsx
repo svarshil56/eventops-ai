@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SystemStatusPanel } from "@/components/SystemStatusPanel";
+import { fetchSystemStatus } from "@/services/assistant";
 import { fetchBackendHealth } from "@/services/health";
 
 const MVP_PILLARS = [
@@ -23,7 +25,7 @@ const MVP_PILLARS = [
 ] as const;
 
 export default async function HomePage() {
-  const health = await fetchBackendHealth();
+  const [health, systemStatus] = await Promise.all([fetchBackendHealth(), fetchSystemStatus()]);
 
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-between px-6 py-16">
@@ -76,31 +78,15 @@ export default async function HomePage() {
 
         <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
-            API Health Status
+            System Readiness Status
           </h2>
-          {health ? (
-            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-4">
-              <div>
-                <dt className="text-slate-500">Status</dt>
-                <dd className="font-medium text-emerald-400">{health.status.toUpperCase()}</dd>
-              </div>
-              <div>
-                <dt className="text-slate-500">Service</dt>
-                <dd className="font-medium text-slate-200">{health.service}</dd>
-              </div>
-              <div>
-                <dt className="text-slate-500">Version</dt>
-                <dd className="font-medium text-slate-200">{health.version}</dd>
-              </div>
-              <div>
-                <dt className="text-slate-500">Environment</dt>
-                <dd className="font-medium text-slate-200">{health.environment}</dd>
-              </div>
-            </dl>
+          {systemStatus ? (
+            <SystemStatusPanel services={systemStatus.services} />
           ) : (
             <p className="mt-2 text-sm text-slate-400">
               Backend API is not currently reachable. Start FastAPI on port 8000 to verify live
-              connectivity via <code className="text-slate-200">GET /health</code>.
+              connectivity via <code className="text-slate-200">GET /health</code> and{" "}
+              <code className="text-slate-200">GET /api/system/status</code>.
             </p>
           )}
         </section>

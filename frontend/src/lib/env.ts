@@ -17,5 +17,7 @@ export const env = {
     alertsHistory: `${apiBaseUrl}/api/alerts/history`,
     alertAcknowledge: (id: string) => `${apiBaseUrl}/api/alerts/${encodeURIComponent(id)}/acknowledge`,
     alertResolve: (id: string) => `${apiBaseUrl}/api/alerts/${encodeURIComponent(id)}/resolve`,
+    assistantQuery: `${apiBaseUrl}/api/assistant/query`,
+    systemStatus: `${apiBaseUrl}/api/system/status`,
   },
 } as const;
