@@ -2,8 +2,13 @@
 
 > **Status:** `PENDING LIVE SCHEMA VALIDATION`
 >
-> All SQL files in `scripts/database/` are currently **unvalidated templates**.
-> No metric below is claimed as validated against live Neon data yet.
+> Historical observations (not guaranteed current values and **not** yet re-verified against live Neon):
+> `users` (~4,285 active), `pass_purchases` (~4,279 confirmed), `user_event_registrations` (~31,192 mappings),
+> `event_registrations` (previously empty), `team` (previously empty).
+> Do **not** equate users, pass purchases, event registrations, unique participants, and team registrations.
+>
+> All SQL files in `scripts/database/` and `backend/app/intelligence/query_registry.py` are currently
+> **unvalidated templates** (`schema_validated = False`).
 
 ## Metrics Under Investigation
 

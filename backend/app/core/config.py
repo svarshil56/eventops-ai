@@ -33,6 +33,8 @@ class Settings(BaseSettings):
 
     # Neon PostgreSQL (Phase 1+)
     database_url: SecretStr | None = None
+    db_statement_timeout_ms: int = Field(default=5000, ge=500, le=30000)
+    db_max_rows: int = Field(default=100, ge=1, le=500)
 
     # Pinecone (Phase 2+)
     pinecone_api_key: SecretStr | None = None

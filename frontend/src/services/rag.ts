@@ -1,5 +1,7 @@
 import { env } from "@/lib/env";
 import type {
+  IntelligenceQueryRequest,
+  IntelligenceQueryResponse,
   RagAskRequest,
   RagAskResponse,
   RagSearchRequest,
@@ -48,4 +50,10 @@ export function searchDocuments(payload: RagSearchRequest): Promise<RagSearchRes
 
 export function askQuestion(payload: RagAskRequest): Promise<RagAskResponse> {
   return postJson<RagAskResponse>(env.endpoints.ragAsk, payload);
+}
+
+export function queryIntelligence(
+  payload: IntelligenceQueryRequest,
+): Promise<IntelligenceQueryResponse> {
+  return postJson<IntelligenceQueryResponse>(env.endpoints.intelligenceQuery, payload);
 }

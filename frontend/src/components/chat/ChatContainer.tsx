@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { askQuestion } from "@/services/rag";
+import { queryIntelligence } from "@/services/rag";
 import type { ChatTurn } from "@/types/rag";
 import { ChatInput } from "./ChatInput";
 import { ChatMessage } from "./ChatMessage";
@@ -25,10 +25,9 @@ export function ChatContainer() {
     setLoading(true);
 
     try {
-      const response = await askQuestion({
+      const response = await queryIntelligence({
         question: query,
         top_k: 5,
-        event_id: eventId.trim() || undefined,
         document_type: documentType || undefined,
       });
 
@@ -36,8 +35,10 @@ export function ChatContainer() {
         id: `a-${Date.now()}`,
         role: "assistant",
         content: response.answer,
-        status: response.status,
-        conflictDetected: response.conflict_detected,
+        sourceType: response.source_type,
+        dataRetrievedAt: response.data_retrieved_at,
+        metrics: response.metrics,
+        warnings: response.warnings,
         answerCitations: response.citations,
       };
       setTurns((prev) => [...prev, assistantTurn]);

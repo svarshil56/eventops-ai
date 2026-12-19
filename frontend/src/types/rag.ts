@@ -63,11 +63,33 @@ export interface RagAskResponse {
   generation_latency_ms: number | null;
 }
 
+export type SourceType = "database" | "document" | "combined" | "unsupported";
+
+export interface IntelligenceQueryRequest {
+  question: string;
+  top_k?: number;
+  document_type?: string;
+}
+
+export interface IntelligenceQueryResponse {
+  answer: string;
+  source_type: SourceType;
+  status: string;
+  data_retrieved_at: string | null;
+  metrics: Record<string, unknown>[];
+  citations: CitationItem[];
+  warnings: string[];
+}
+
 export interface ChatTurn {
   id: string;
   role: "user" | "assistant";
   content: string;
   status?: AnswerStatus;
+  sourceType?: SourceType;
+  dataRetrievedAt?: string | null;
+  metrics?: Record<string, unknown>[];
+  warnings?: string[];
   conflictDetected?: boolean;
   answerCitations?: CitationItem[];
   citations?: RagSearchResultItem[];
