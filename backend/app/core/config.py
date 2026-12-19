@@ -54,7 +54,13 @@ class Settings(BaseSettings):
     rag_chunk_overlap_tokens: int = Field(default=75, ge=0, le=500)
     rag_chunk_store_path: str = "data/processed/chunks_store.json"
     rag_ingest_manifest_path: str = "data/processed/ingestion_manifest.json"
+    rag_allowed_ingest_root: str = "data/documents"
+    rag_max_file_size_mb: int = Field(default=25, ge=1, le=200)
     rag_admin_api_key: SecretStr | None = None
+
+    # External Service Reliability
+    external_retry_attempts: int = Field(default=3, ge=1, le=5)
+    external_retry_base_delay_seconds: float = Field(default=0.5, ge=0.0, le=10.0)
 
     # Alert Configuration
     registration_warning_threshold: float = Field(default=85.0, gt=0.0, le=100.0)

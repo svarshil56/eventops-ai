@@ -48,8 +48,8 @@ class RagSearchRequest(BaseModel):
 
     query: str = Field(min_length=1, max_length=2000, description="User search question.")
     top_k: int | None = Field(default=None, ge=1, le=50)
-    event_id: str | None = Field(default=None)
-    document_type: str | None = Field(default=None)
+    event_id: str | None = Field(default=None, max_length=128)
+    document_type: str | None = Field(default=None, max_length=64)
 
 
 class RagSearchResultItem(BaseModel):

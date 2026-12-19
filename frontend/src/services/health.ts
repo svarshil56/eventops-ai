@@ -3,7 +3,7 @@ import type { HealthResponse } from "@/types/health";
 
 export async function fetchBackendHealth(): Promise<HealthResponse | null> {
   try {
-    const response = await fetch(`${env.apiBaseUrl}/health`, {
+    const response = await fetch(env.endpoints.health, {
       cache: "no-store",
     });
     if (!response.ok) {

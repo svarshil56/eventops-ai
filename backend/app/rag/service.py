@@ -36,6 +36,8 @@ def build_pinecone_store(
         api_key=api_key,
         index_name=index_name,
         expected_dimension=expected_dimension,
+        retry_attempts=settings.external_retry_attempts,
+        retry_base_delay_seconds=settings.external_retry_base_delay_seconds,
     )
 
 

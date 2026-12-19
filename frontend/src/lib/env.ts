@@ -1,7 +1,15 @@
 /**
- * Public frontend environment configuration.
+ * Public frontend environment and endpoint configuration.
  * Never place secrets in NEXT_PUBLIC_* variables.
  */
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
 export const env = {
-  apiBaseUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000",
+  apiBaseUrl,
+  requestTimeoutMs: 15_000,
+  endpoints: {
+    health: `${apiBaseUrl}/health`,
+    ragSearch: `${apiBaseUrl}/api/rag/search`,
+    ragHealth: `${apiBaseUrl}/api/rag/health`,
+  },
 } as const;

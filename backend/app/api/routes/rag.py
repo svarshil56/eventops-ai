@@ -51,8 +51,20 @@ def _verify_ingest_access(
         )
 
 
+def _resolve_allowed_ingest_path(requested: str, allowed_root_str: str) -> Path:
+    """Resolve an ingestion directory and reject paths escaping allowed_root."""
+    allowed_root = Path(allowed_root_str).resolve()
+    candidate = Path(requested).resolve()
+    if not candidate.is_relative_to(allowed_root):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ingestion path must reside within the configured allowed documents root.",
+        )
+    return candidate
+
+
 @router.get("/health", response_model=RagHealthResponse, summary="RAG component health check")
-async def rag_health(settings: SettingsDep) -> RagHealthResponse:
+def rag_health(settings: SettingsDep) -> RagHealthResponse:
     """Report availability of the embedding model and Pinecone index without exposing secrets."""
     embedder = build_embedder(settings)
     embedding_available = embedder.is_available()
@@ -83,17 +95,18 @@ async def rag_health(settings: SettingsDep) -> RagHealthResponse:
 
 
 @router.post("/ingest", response_model=RagIngestResponse, summary="Ingest event documents")
-async def ingest_documents(
+def ingest_documents(
     payload: RagIngestRequest,
     settings: SettingsDep,
     x_admin_api_key: str | None = Header(default=None),
 ) -> RagIngestResponse:
     """Trigger idempotent document ingestion (protected admin/dev workflow)."""
     _verify_ingest_access(settings, x_admin_api_key)
+    safe_dir = _resolve_allowed_ingest_path(payload.input_dir, settings.rag_allowed_ingest_root)
     try:
         pipeline = build_ingestion_pipeline(settings)
         report = pipeline.ingest_directory(
-            Path(payload.input_dir),
+            safe_dir,
             event_id=payload.event_id,
             event_name=payload.event_name,
             force=payload.force,
@@ -127,7 +140,7 @@ async def ingest_documents(
 
 
 @router.post("/search", response_model=RagSearchResponse, summary="Dense similarity search")
-async def search_documents(
+def search_documents(
     payload: RagSearchRequest,
     settings: SettingsDep,
 ) -> RagSearchResponse:

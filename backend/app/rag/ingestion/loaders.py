@@ -144,12 +144,16 @@ _LOADERS: dict[str, DocumentLoader] = {
 }
 
 
+DEFAULT_MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024  # 25 MB
+
+
 def load_document(
     file_path: Path,
     *,
     input_root: Path,
     event_id: str | None = None,
     event_name: str | None = None,
+    max_file_size_bytes: int = DEFAULT_MAX_FILE_SIZE_BYTES,
 ) -> DocumentRecord:
     """Validate and dispatch a document file to the appropriate format loader."""
     if not file_path.exists():
@@ -157,11 +161,22 @@ def load_document(
     if not file_path.is_file():
         raise DocumentLoadError(f"Path is not a file: {file_path}")
 
+    resolved_root = input_root.resolve()
+    resolved_file = file_path.resolve()
+    if not resolved_file.is_relative_to(resolved_root):
+        raise DocumentLoadError(f"Path traversal blocked: '{file_path}' escapes input root.")
+
+    file_size = resolved_file.stat().st_size
+    if file_size > max_file_size_bytes:
+        raise DocumentLoadError(
+            f"File exceeds maximum allowed size ({file_size} > {max_file_size_bytes} bytes)."
+        )
+
     suffix = file_path.suffix.lower()
     if suffix not in SUPPORTED_EXTENSIONS:
         raise DocumentLoadError(f"Unsupported file type: {suffix or '<none>'}")
 
-    source_reference = file_path.relative_to(input_root).as_posix()
+    source_reference = resolved_file.relative_to(resolved_root).as_posix()
     document_type = DOCUMENT_TYPE_MAP.get(file_path.parent.name.lower(), "other")
     document_id = generate_document_id(source_reference)
     content_hash = compute_file_hash(file_path)

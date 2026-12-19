@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from app.core.retry import retry_with_backoff
 from app.rag.models import VectorMatch
 from app.rag.vector_store.base import VectorStoreError
 
@@ -19,13 +20,20 @@ class PineconeVectorStore:
     """
 
     def __init__(
-        self, api_key: str, index_name: str, expected_dimension: int | None = None
+        self,
+        api_key: str,
+        index_name: str,
+        expected_dimension: int | None = None,
+        retry_attempts: int = 3,
+        retry_base_delay_seconds: float = 0.5,
     ) -> None:
         if not api_key or not index_name:
             raise VectorStoreError("Pinecone api_key and index_name are required.")
         self._api_key = api_key
         self._index_name = index_name
         self._expected_dimension = expected_dimension
+        self._retry_attempts = retry_attempts
+        self._retry_base_delay_seconds = retry_base_delay_seconds
         self._client: Any = None
         self._index: Any = None
 
@@ -79,7 +87,13 @@ class PineconeVectorStore:
         ]
         try:
             for start in range(0, len(payload), batch_size):
-                index.upsert(vectors=payload[start : start + batch_size], namespace=namespace)
+                batch = payload[start : start + batch_size]
+                retry_with_backoff(
+                    lambda b=batch: index.upsert(vectors=b, namespace=namespace),
+                    max_attempts=self._retry_attempts,
+                    base_delay_seconds=self._retry_base_delay_seconds,
+                    operation_name="pinecone_upsert",
+                )
             return len(payload)
         except Exception as exc:
             raise VectorStoreError(f"Pinecone upsert failed: {exc}") from exc
@@ -103,7 +117,12 @@ class PineconeVectorStore:
             kwargs["filter"] = metadata_filter
 
         try:
-            response = index.query(**kwargs)
+            response = retry_with_backoff(
+                lambda: index.query(**kwargs),
+                max_attempts=self._retry_attempts,
+                base_delay_seconds=self._retry_base_delay_seconds,
+                operation_name="pinecone_query",
+            )
             matches = (
                 response.get("matches", []) if isinstance(response, dict) else response.matches
             )
