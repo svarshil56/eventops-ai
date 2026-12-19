@@ -35,3 +35,9 @@
 - **Decision:** Use `sentence-transformers/all-MiniLM-L6-v2` (384D, L2-normalized cosine) for the Phase 2 dense retrieval baseline, store full chunk text in `LocalChunkStore`, and isolate Pinecone behind a `VectorStore` protocol with an explicit provisioning script.
 - **Rationale:** Delivers a fast, reproducible, low-cost dense baseline while keeping unit tests fast and credential-free via `InMemoryVectorStore`. Explicit provisioning prevents accidental destructive index operations on startup.
 
+## ADR-008: Pure-Python Okapi BM25 + RRF + Optional CPU Cross-Encoder
+- **Status:** Accepted
+- **Decision:** Implement deterministic Okapi BM25 directly over `LocalChunkStore` records (no extra search database), fuse rankings with Reciprocal Rank Fusion (`rrf_k=60`), and gate cross-encoder reranking (`cross-encoder/ms-marco-MiniLM-L-6-v2` on CPU) behind `RAG_RERANKER_ENABLED` with graceful fallback to RRF order.
+- **Rationale:** Avoids extra infrastructure while adding exact lexical matching, scale-independent rank fusion, and optional high-precision reranking with full ranking explainability.
+
+

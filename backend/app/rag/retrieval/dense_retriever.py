@@ -77,7 +77,7 @@ class DenseRetriever:
         )
 
         results: list[RetrievalResult] = []
-        for match in matches:
+        for rank, match in enumerate(matches, start=1):
             stored = self._chunk_store.get(match.id) or {}
             meta = match.metadata
             results.append(
@@ -96,6 +96,9 @@ class DenseRetriever:
                     ),
                     event_id=meta.get("event_id", stored.get("event_id")),
                     event_name=meta.get("event_name", stored.get("event_name")),
+                    retrieval_method="dense",
+                    sources=["dense"],
+                    dense_rank=rank,
                 )
             )
         return results

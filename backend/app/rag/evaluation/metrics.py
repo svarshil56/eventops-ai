@@ -47,3 +47,10 @@ def mean_reciprocal_rank(
         return 0.0
     total = sum(reciprocal_rank(retrieved, relevant) for retrieved, relevant in queries)
     return total / len(queries)
+
+
+def hit_rate_at_k(retrieved_ids: Sequence[str], relevant_ids: set[str], k: int) -> float:
+    """Return 1.0 if at least one relevant chunk appears in top-K, else 0.0."""
+    if k <= 0 or not relevant_ids:
+        return 0.0
+    return 1.0 if any(cid in relevant_ids for cid in retrieved_ids[:k]) else 0.0

@@ -75,7 +75,7 @@ class VectorMatch:
 
 @dataclass(frozen=True)
 class RetrievalResult:
-    """Hydrated dense retrieval result returned to callers."""
+    """Hydrated retrieval result with full provenance and ranking explainability."""
 
     chunk_id: str
     document_id: str
@@ -89,6 +89,14 @@ class RetrievalResult:
     source_reference: str
     event_id: str | None = None
     event_name: str | None = None
+    retrieval_method: str = "dense"
+    sources: list[str] = field(default_factory=list)
+    dense_rank: int | None = None
+    bm25_rank: int | None = None
+    fusion_rank: int | None = None
+    fusion_score: float | None = None
+    rerank_score: float | None = None
+    rerank_rank: int | None = None
 
 
 @dataclass

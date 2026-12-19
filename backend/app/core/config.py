@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     # RAG Configuration
     rag_top_k: int = Field(default=5, ge=1, le=50)
     rag_rerank_top_k: int = Field(default=5, ge=1, le=50)
+    rag_rrf_k: int = Field(default=60, ge=1, le=1000)
+    rag_candidate_pool_size: int = Field(default=20, ge=1, le=200)
+    rag_reranker_enabled: bool = False
+    rag_reranker_model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     rag_chunk_size_tokens: int = Field(default=500, ge=50, le=2000)
     rag_chunk_overlap_tokens: int = Field(default=75, ge=0, le=500)
     rag_chunk_store_path: str = "data/processed/chunks_store.json"

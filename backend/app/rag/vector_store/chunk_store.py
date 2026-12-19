@@ -39,6 +39,10 @@ class LocalChunkStore:
     def get(self, chunk_id: str) -> dict[str, Any] | None:
         return self._records.get(chunk_id)
 
+    def all_records(self) -> list[dict[str, Any]]:
+        """Return all stored chunk records in deterministic chunk_id order."""
+        return [self._records[cid] for cid in sorted(self._records)]
+
     def delete_by_document_id(self, document_id: str) -> None:
         self._records = {
             cid: rec
