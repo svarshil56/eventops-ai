@@ -85,3 +85,6 @@ class RagHealthResponse(BaseModel):
     pinecone_configured: bool
     pinecone_available: bool
     namespace: str
+    chunk_size_tokens: int
+    chunk_overlap_tokens: int
+    ready: bool

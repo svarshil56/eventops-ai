@@ -60,7 +60,36 @@ npm run dev
 
 Open: `http://localhost:3000`
 
-### 4. Docker Compose (Optional)
+### 4. Document Ingestion CLI (Phase 2)
+
+```bash
+cd backend
+# Dry run (extract & chunk only — no Pinecone credentials required):
+python -m app.rag.ingestion.cli --source ../data/documents/ --dry-run
+
+# Inspect ingestion manifest status:
+python -m app.rag.ingestion.cli --status
+
+# Live run (requires requirements-rag.txt and Pinecone env vars):
+python -m app.rag.ingestion.cli --source ../data/documents/
+```
+
+### 5. Running Tests
+
+```bash
+# Backend lint & unit tests
+cd backend
+ruff check . ../scripts
+pytest
+
+# Frontend typecheck, lint & production build
+cd frontend
+npm run typecheck
+npm run lint
+npm run build
+```
+
+### 6. Docker Compose (Optional)
 
 ```bash
 docker compose up --build
@@ -70,6 +99,7 @@ docker compose up --build
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [RAG Pipeline (Phase 2)](docs/RAG_PIPELINE.md)
+- [Evaluation Methodology](docs/EVALUATION.md)
 - [Database Schema (Phase 1)](docs/DATABASE_SCHEMA.md)
 - [Registration Metrics (Phase 1)](docs/REGISTRATION_METRICS.md)
 - [Data Quality Report (Phase 1)](docs/DATA_QUALITY_REPORT.md)

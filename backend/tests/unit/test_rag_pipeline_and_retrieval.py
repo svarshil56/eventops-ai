@@ -127,9 +127,9 @@ def test_modified_document_reingestion_replaces_stale_vectors(tmp_path: Path) ->
     assert first.documents_ingested == 1
     assert store.count("test-ns") == 1
 
-    # Modify document content; pipeline must delete stale vector before re-upserting.
+    # Modify document content with prune_obsolete=True to cleanly drop obsolete chunk ID.
     doc.write_text("Updated team limit is six members.", encoding="utf-8")
-    second = pipeline.ingest_directory(docs_dir, event_id="evt-b")
+    second = pipeline.ingest_directory(docs_dir, event_id="evt-b", prune_obsolete=True)
     assert second.documents_ingested == 1
     assert store.count("test-ns") == 1
 
@@ -142,3 +142,35 @@ def test_modified_document_reingestion_replaces_stale_vectors(tmp_path: Path) ->
     results = retriever.search("team limit")
     assert len(results) == 1
     assert "six members" in results[0].text
+
+
+def test_safe_replacement_records_obsolete_without_deleting_by_default(tmp_path: Path) -> None:
+    docs_dir = tmp_path / "documents"
+    rulebooks = docs_dir / "rulebooks"
+    rulebooks.mkdir(parents=True)
+    doc = rulebooks / "policy.md"
+    doc.write_text("Version one content for event.", encoding="utf-8")
+
+    store = InMemoryVectorStore()
+    chunk_store = LocalChunkStore(tmp_path / "chunks.json")
+    manifest_path = tmp_path / "manifest.json"
+    embedder = KeywordFakeEmbedder()
+
+    pipeline = IngestionPipeline(
+        chunker=FixedSizeChunker(chunk_size_tokens=100, overlap_tokens=10),
+        embedder=embedder,
+        vector_store=store,
+        chunk_store=chunk_store,
+        namespace="test-ns",
+        manifest_path=manifest_path,
+    )
+
+    pipeline.ingest_directory(docs_dir)
+    assert store.count("test-ns") == 1
+
+    doc.write_text("Version two content for event.", encoding="utf-8")
+    second = pipeline.ingest_directory(docs_dir, prune_obsolete=False)
+    assert second.documents_ingested == 1
+    # Upsert-first without pruning keeps old vector until explicitly pruned.
+    assert store.count("test-ns") == 2
+    assert len(second.results[0].obsolete_chunk_ids) == 1

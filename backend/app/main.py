@@ -1,16 +1,18 @@
 """FastAPI application entry point for EventOps AI."""
 
 import logging
+import time
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import health, rag
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
-from app.core.logging import configure_logging
+from app.core.logging import configure_logging, request_id_ctx
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +45,26 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.middleware("http")
+    async def attach_request_id(request: Request, call_next):
+        req_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
+        token = request_id_ctx.set(req_id)
+        started = time.perf_counter()
+        try:
+            response = await call_next(request)
+            response.headers["X-Request-ID"] = req_id
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+            logger.info(
+                "%s %s -> %d (%.2fms)",
+                request.method,
+                request.url.path,
+                response.status_code,
+                elapsed_ms,
+            )
+            return response
+        finally:
+            request_id_ctx.reset(token)
 
     register_exception_handlers(app)
     app.include_router(health.router)

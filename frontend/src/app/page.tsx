@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { fetchBackendHealth } from "@/services/health";
 
 const MVP_PILLARS = [
@@ -42,6 +43,14 @@ export default async function HomePage() {
             Built incrementally with verifiable retrieval, read-only SQL metrics, and deterministic
             operational alerts.
           </p>
+          <div>
+            <Link
+              href="/chat"
+              className="inline-flex items-center rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-500"
+            >
+              Open Retrieval Explorer →
+            </Link>
+          </div>
         </header>
 
         <section className="grid gap-4 sm:grid-cols-3">

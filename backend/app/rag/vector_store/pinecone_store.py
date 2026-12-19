@@ -127,6 +127,15 @@ class PineconeVectorStore:
         except Exception as exc:
             raise VectorStoreError(f"Pinecone delete failed: {exc}") from exc
 
+    def delete_by_ids(self, vector_ids: list[str], *, namespace: str) -> None:
+        if not vector_ids:
+            return
+        index = self._get_index()
+        try:
+            index.delete(ids=vector_ids, namespace=namespace)
+        except Exception as exc:
+            raise VectorStoreError(f"Pinecone delete by IDs failed: {exc}") from exc
+
     def health_check(self) -> bool:
         try:
             index = self._get_index()

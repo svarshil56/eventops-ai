@@ -76,6 +76,9 @@ async def rag_health(settings: SettingsDep) -> RagHealthResponse:
         pinecone_configured=pinecone_configured,
         pinecone_available=pinecone_available,
         namespace=settings.pinecone_namespace,
+        chunk_size_tokens=settings.rag_chunk_size_tokens,
+        chunk_overlap_tokens=settings.rag_chunk_overlap_tokens,
+        ready=embedding_available and pinecone_available,
     )
 
 

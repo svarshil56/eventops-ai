@@ -47,6 +47,15 @@ class LocalChunkStore:
         }
         self._save()
 
+    def delete_by_ids(self, chunk_ids: list[str]) -> None:
+        if not chunk_ids:
+            return
+        to_remove = set(chunk_ids)
+        self._records = {
+            cid: rec for cid, rec in self._records.items() if cid not in to_remove
+        }
+        self._save()
+
     def _save(self) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._path.write_text(

@@ -46,7 +46,19 @@ Original Documents (PDF / TXT / MD)
 - **Provisioning:** Explicit only via `scripts/ingestion/provision_pinecone.py`. The app **never** creates, deletes, or recreates indexes on startup.
 - **Namespace Strategy:** Configured via `PINECONE_NAMESPACE` (default: `eventops-dev`). Separate environments (e.g., `eventops-dev`, `eventops-staging`, `eventops-prod`) use distinct namespaces inside the index.
 - **Metadata Stored:** `chunk_id`, `document_id`, `document_name`, `document_type`, `page_number`, `page_end`, `chunk_index`, `source_reference`, plus optional `event_id` and `event_name`. Full chunk text lives in `LocalChunkStore` (`data/processed/chunks_store.json`) to keep Pinecone metadata bounded and PII-free.
-- **Idempotency:** `ingestion_manifest.json` records each document's SHA-256 `content_hash`. Unchanged documents are skipped; modified documents delete stale vectors/chunks by `document_id` before re-upserting.
+- **Idempotency & Safe Replacement:** `ingestion_manifest.json` records `document_id`, `document_name`, `content_hash`, `last_processed_at`, `ingestion_status`, `chunk_count`, `embedding_model`, `processing_version`, `chunk_ids`, and `obsolete_chunk_ids`.
+  - Unchanged documents (matching hash, status `ingested`, same embedding model) are skipped.
+  - Changed documents follow an **upsert-first** strategy: new vectors are upserted *before* any obsolete IDs are touched. Obsolete IDs are only deleted when `--prune-obsolete` (`prune_obsolete=True`) is explicitly passed; otherwise they are tracked in the manifest for safe later cleanup.
+  - Failed ingestions preserve prior `chunk_ids` and record `error_category` (`extraction_error`, `empty_document`, `embedding_error`, `vector_store_error`).
+
+## 5.1 Ingestion CLI
+
+```bash
+python -m app.rag.ingestion.cli --source data/documents/ --dry-run
+python -m app.rag.ingestion.cli --status
+python -m app.rag.ingestion.cli --file data/documents/rulebooks/event.pdf --reingest
+python -m app.rag.ingestion.cli --source data/documents/ --prune-obsolete
+```
 
 ## 6. Dense Retrieval API Endpoints
 

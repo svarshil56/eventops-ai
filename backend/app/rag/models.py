@@ -99,19 +99,28 @@ class DocumentIngestionStatus:
     document_name: str
     source_reference: str
     content_hash: str
-    status: str  # "ingested" | "skipped_unchanged" | "empty" | "failed"
+    status: str  # "ingested" | "dry_run" | "skipped_unchanged" | "empty" | "failed"
+    pages_extracted: int = 0
     chunk_count: int = 0
+    embeddings_generated: int = 0
+    vectors_upserted: int = 0
+    obsolete_chunk_ids: list[str] = field(default_factory=list)
     error: str | None = None
+    error_category: str | None = None
 
 
 @dataclass
 class IngestionReport:
     """Summary of an ingestion pipeline execution."""
 
+    documents_discovered: int = 0
     documents_processed: int = 0
     documents_ingested: int = 0
     documents_skipped: int = 0
     documents_failed: int = 0
+    pages_extracted: int = 0
     chunks_generated: int = 0
+    embeddings_generated: int = 0
     vectors_upserted: int = 0
+    dry_run: bool = False
     results: list[DocumentIngestionStatus] = field(default_factory=list)

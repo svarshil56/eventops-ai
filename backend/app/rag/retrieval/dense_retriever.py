@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import logging
+import time
 from typing import Any
 
 from app.rag.embeddings.base import Embedder
 from app.rag.models import RetrievalResult
 from app.rag.vector_store.base import VectorStore
 from app.rag.vector_store.chunk_store import LocalChunkStore
+
+logger = logging.getLogger(__name__)
 
 
 def build_metadata_filter(
@@ -52,6 +56,7 @@ class DenseRetriever:
     ) -> list[RetrievalResult]:
         """Retrieve top-K semantically similar chunks with preserved source metadata."""
         k = top_k if top_k is not None else self._default_top_k
+        started = time.perf_counter()
         query_vector = self._embedder.embed_query(query)
         metadata_filter = build_metadata_filter(event_id=event_id, document_type=document_type)
 
@@ -60,6 +65,15 @@ class DenseRetriever:
             top_k=k,
             namespace=self._namespace,
             metadata_filter=metadata_filter,
+        )
+        latency_ms = round((time.perf_counter() - started) * 1000, 2)
+        logger.info(
+            "Dense retrieval: top_k=%d retrieved=%d event_id=%s doc_type=%s latency_ms=%.2f",
+            k,
+            len(matches),
+            event_id,
+            document_type,
+            latency_ms,
         )
 
         results: list[RetrievalResult] = []

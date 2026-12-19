@@ -74,6 +74,11 @@ class InMemoryVectorStore:
         for vec_id in to_delete:
             del bucket[vec_id]
 
+    def delete_by_ids(self, vector_ids: list[str], *, namespace: str) -> None:
+        bucket = self._namespaces.get(namespace, {})
+        for vec_id in vector_ids:
+            bucket.pop(vec_id, None)
+
     def count(self, namespace: str) -> int:
         return len(self._namespaces.get(namespace, {}))
 
