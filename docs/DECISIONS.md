@@ -29,3 +29,9 @@
 - **Status:** Accepted
 - **Decision:** Environment variables for external services (Neon, Pinecone, Hugging Face) are optional in Phase 0 and will become strictly validated as each corresponding phase is enabled.
 - **Rationale:** Allows running, testing, and verifying the application foundation cleanly without premature external dependencies.
+
+## ADR-007: Sentence Transformers (`all-MiniLM-L6-v2`) + Isolated Pinecone Adapter
+- **Status:** Accepted
+- **Decision:** Use `sentence-transformers/all-MiniLM-L6-v2` (384D, L2-normalized cosine) for the Phase 2 dense retrieval baseline, store full chunk text in `LocalChunkStore`, and isolate Pinecone behind a `VectorStore` protocol with an explicit provisioning script.
+- **Rationale:** Delivers a fast, reproducible, low-cost dense baseline while keeping unit tests fast and credential-free via `InMemoryVectorStore`. Explicit provisioning prevents accidental destructive index operations on startup.
+

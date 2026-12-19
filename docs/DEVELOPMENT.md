@@ -14,7 +14,7 @@ Work proceeds phase by phase. Commit and push incrementally as logical units are
 
 - [x] **Phase 0** — Repository foundation, FastAPI health endpoint, Next.js shell, docs, CI, Docker Compose
 - [~] **Phase 1** — Data preparation tooling, SQL templates, extraction scripts, and docs complete (live Neon inspection & real document extraction pending credentials/files)
-- [ ] **Phase 2** — Basic dense RAG baseline with Pinecone & Sentence Transformers
+- [~] **Phase 2** — Modular ingestion, chunking, embeddings, Pinecone adapter, dense retriever, and API complete (offline-tested; live Pinecone & model verification pending credentials)
 - [ ] **Phase 3** — Evaluation suite + BM25 + RRF + metadata filters + reranking
 - [ ] **Phase 4** — Grounded LLM generation, citations, abstention
 - [ ] **Phase 5** — Live SQL tools & query routing
