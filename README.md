@@ -10,9 +10,9 @@ It does **not** rebuild event CRUD, registrations, or volunteer management. Inst
 
 ## Current Status
 
-**Phase 0 — Repository Foundation** (complete, awaiting review before Phase 1).
+**Phase 2 — RAG Ingestion & Dense Retrieval** (implemented & offline-tested; live Neon, Pinecone, and source documents awaiting credentials/files).
 
-No database connections (Neon/Pinecone), RAG pipelines, SQL intelligence, alert logic, or LLM integrations are active yet.
+See [docs/DATA_QUALITY_REPORT.md](docs/DATA_QUALITY_REPORT.md) for current integration readiness.
 
 ## Repository Structure
 
@@ -69,7 +69,19 @@ docker compose up --build
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [RAG Pipeline (Phase 2)](docs/RAG_PIPELINE.md)
+- [Database Schema (Phase 1)](docs/DATABASE_SCHEMA.md)
+- [Registration Metrics (Phase 1)](docs/REGISTRATION_METRICS.md)
+- [Data Quality Report (Phase 1)](docs/DATA_QUALITY_REPORT.md)
 - [Development Workflow & Phases](docs/DEVELOPMENT.md)
 - [Architectural Decisions (ADRs)](docs/DECISIONS.md)
 - [Backend Guide](backend/README.md)
 - [Frontend Guide](frontend/README.md)
+
+### Optional Heavy RAG Dependencies
+
+For live Sentence Transformers embeddings and Pinecone indexing:
+
+```bash
+pip install -r backend/requirements-rag.txt
+```

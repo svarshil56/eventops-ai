@@ -64,3 +64,20 @@ def test_load_empty_text_file_returns_empty_page(tmp_path: Path) -> None:
     record = load_document(empty, input_root=tmp_path)
     assert len(record.pages) == 1
     assert record.pages[0].text.strip() == ""
+
+
+def test_load_valid_empty_pdf_preserves_page_count(tmp_path: Path) -> None:
+    from pypdf import PdfWriter
+
+    pdf_path = tmp_path / "blank.pdf"
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    writer.add_blank_page(width=200, height=200)
+    with pdf_path.open("wb") as handle:
+        writer.write(handle)
+
+    record = load_document(pdf_path, input_root=tmp_path)
+    assert len(record.pages) == 2
+    assert record.pages[0].page_number == 1
+    assert record.pages[1].page_number == 2
+    assert all(p.text == "" for p in record.pages)
