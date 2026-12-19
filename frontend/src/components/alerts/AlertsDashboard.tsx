@@ -1,0 +1,178 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import {
+  acknowledgeAlert,
+  fetchActiveAlerts,
+  fetchAlertHistory,
+  resolveAlert,
+} from "@/services/alerts";
+import type { AlertItem } from "@/types/alerts";
+
+const STATUS_BADGE: Record<string, string> = {
+  ACTIVE: "bg-amber-950/70 text-amber-300 border-amber-700/60",
+  ACKNOWLEDGED: "bg-sky-950/70 text-sky-300 border-sky-700/60",
+  RESOLVED: "bg-emerald-950/70 text-emerald-300 border-emerald-700/60",
+};
+
+export function AlertsDashboard() {
+  const [tab, setTab] = useState<"active" | "history">("active");
+  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [databaseConfigured, setDatabaseConfigured] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = tab === "active" ? await fetchActiveAlerts() : await fetchAlertHistory();
+      setAlerts(data.alerts);
+      setDatabaseConfigured(data.database_configured);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load alerts.");
+      setAlerts([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [tab]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function handleAck(alertId: string) {
+    try {
+      await acknowledgeAlert(alertId);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to acknowledge alert.");
+    }
+  }
+
+  async function handleResolve(alertId: string) {
+    try {
+      await resolveAlert(alertId);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to resolve alert.");
+    }
+  }
+
+  return (
+    <main className="mx-auto min-h-screen max-w-5xl px-6 py-12">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
+        <div>
+          <Link href="/" className="text-sm text-sky-400 hover:text-sky-300">
+            ← EventOps AI
+          </Link>
+          <h1 className="mt-1 text-3xl font-semibold text-white">Registration Capacity Alerts</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Deterministic monitoring for events approaching their configured registration capacity.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setTab("active")}
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+              tab === "active" ? "bg-sky-600 text-white" : "bg-slate-800 text-slate-300"
+            }`}
+          >
+            Active
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("history")}
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+              tab === "history" ? "bg-sky-600 text-white" : "bg-slate-800 text-slate-300"
+            }`}
+          >
+            History
+          </button>
+        </div>
+      </header>
+
+      <section className="mt-8 space-y-4">
+        {loading ? (
+          <p className="text-sm text-slate-400">Loading alerts…</p>
+        ) : error ? (
+          <div className="rounded-xl border border-rose-800/70 bg-rose-950/40 p-5 text-sm text-rose-200">
+            {error}
+          </div>
+        ) : !databaseConfigured && alerts.length === 0 ? (
+          <div className="rounded-xl border border-amber-800/70 bg-amber-950/30 p-5 text-sm text-amber-200">
+            Live database monitoring is currently unavailable because Neon PostgreSQL credentials
+            are not yet configured.
+          </div>
+        ) : alerts.length === 0 ? (
+          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 text-sm text-slate-300">
+            {tab === "active"
+              ? "No active alerts. All monitored events are currently below the configured warning threshold."
+              : "No historical alerts recorded yet."}
+          </div>
+        ) : (
+          alerts.map((alert) => (
+            <article
+              key={alert.alert_id}
+              className="rounded-xl border border-slate-800 bg-slate-900/60 p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-medium text-white">{alert.event_name}</h2>
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                    STATUS_BADGE[alert.status] ?? "border-slate-700 text-slate-300"
+                  }`}
+                >
+                  {alert.status}
+                </span>
+              </div>
+              <p className="mt-2 text-sm text-slate-300">{alert.message}</p>
+              <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-4">
+                <div>
+                  <dt className="text-slate-500">Registrations</dt>
+                  <dd className="font-mono text-slate-200">
+                    {alert.current_registration_count} / {alert.capacity}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Utilisation</dt>
+                  <dd className="font-mono text-amber-300">{alert.current_utilisation}%</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Threshold</dt>
+                  <dd className="font-mono text-slate-200">{alert.threshold}%</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Created</dt>
+                  <dd className="font-mono text-slate-400">{alert.created_at}</dd>
+                </div>
+              </dl>
+              {alert.status !== "RESOLVED" ? (
+                <div className="mt-4 flex gap-2">
+                  {alert.status === "ACTIVE" ? (
+                    <button
+                      type="button"
+                      onClick={() => void handleAck(alert.alert_id)}
+                      className="rounded-lg border border-sky-700 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-950/60"
+                    >
+                      Acknowledge
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => void handleResolve(alert.alert_id)}
+                    className="rounded-lg border border-emerald-700 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-950/60"
+                  >
+                    Resolve
+                  </button>
+                </div>
+              ) : null}
+            </article>
+          ))
+        )}
+      </section>
+    </main>
+  );
+}

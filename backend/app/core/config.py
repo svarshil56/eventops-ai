@@ -75,6 +75,9 @@ class Settings(BaseSettings):
 
     # Alert Configuration
     registration_warning_threshold: float = Field(default=85.0, gt=0.0, le=100.0)
+    alert_monitor_interval_minutes: int = Field(default=15, ge=1, le=1440)
+    alert_hysteresis_pct: float = Field(default=2.0, ge=0.0, le=20.0)
+    alert_admin_api_key: SecretStr | None = None
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -43,12 +43,18 @@ export default async function HomePage() {
             Built incrementally with verifiable retrieval, read-only SQL metrics, and deterministic
             operational alerts.
           </p>
-          <div>
+          <div className="flex flex-wrap gap-3">
             <Link
               href="/chat"
               className="inline-flex items-center rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-500"
             >
-              Open Retrieval Explorer →
+              Open Retrieval & Chat →
+            </Link>
+            <Link
+              href="/alerts"
+              className="inline-flex items-center rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-800"
+            >
+              View Alerts Dashboard
             </Link>
           </div>
         </header>

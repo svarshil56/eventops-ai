@@ -13,5 +13,9 @@ export const env = {
     ragAsk: `${apiBaseUrl}/api/rag/ask`,
     ragHealth: `${apiBaseUrl}/api/rag/health`,
     intelligenceQuery: `${apiBaseUrl}/api/intelligence/query`,
+    alertsActive: `${apiBaseUrl}/api/alerts/active`,
+    alertsHistory: `${apiBaseUrl}/api/alerts/history`,
+    alertAcknowledge: (id: string) => `${apiBaseUrl}/api/alerts/${encodeURIComponent(id)}/acknowledge`,
+    alertResolve: (id: string) => `${apiBaseUrl}/api/alerts/${encodeURIComponent(id)}/resolve`,
   },
 } as const;
