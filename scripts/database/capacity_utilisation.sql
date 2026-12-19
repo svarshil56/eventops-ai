@@ -1,0 +1,30 @@
+-- =============================================================================
+-- STATUS: UNVALIDATED TEMPLATE — AWAITING LIVE NEON SCHEMA INSPECTION
+-- File:   scripts/database/capacity_utilisation.sql
+-- Purpose: Compute registration capacity utilisation (%) per event (no PII).
+-- Access: READ-ONLY.
+--
+-- Expected output columns:
+--   event_id, event_name, confirmed_registrations, capacity, utilisation_pct
+--
+-- Edge cases to validate:
+--   - NULL or 0 capacity (use NULLIF to avoid division by zero).
+--   - Waitlisted or over-capacity registrations (> 100%).
+--   - Threshold parameter (:threshold_pct) supplied safely as a bound param.
+-- =============================================================================
+
+-- SELECT
+--     e.<event_id_col> AS event_id,
+--     e.<event_name_col> AS event_name,
+--     COUNT(r.<reg_id_col>) AS confirmed_registrations,
+--     e.<capacity_col> AS capacity,
+--     ROUND(
+--         (COUNT(r.<reg_id_col>)::numeric / NULLIF(e.<capacity_col>, 0)) * 100,
+--         2
+--     ) AS utilisation_pct
+-- FROM <events_table> AS e
+-- LEFT JOIN <registrations_table> AS r
+--   ON r.<event_fk_col> = e.<event_id_col>
+--  AND r.<status_col> = '<confirmed_status_value>'
+-- GROUP BY e.<event_id_col>, e.<event_name_col>, e.<capacity_col>
+-- ORDER BY utilisation_pct DESC NULLS LAST, e.<event_name_col>;

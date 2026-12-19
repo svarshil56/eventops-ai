@@ -38,12 +38,15 @@ pnpm-debug.log*
 next-env.d.ts
 
 # Data & Local Artifacts
-data/documents/*
-!data/documents/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-data/evaluation/*
-!data/evaluation/.gitkeep
+data/documents/**
+!data/documents/**/
+!data/documents/**/.gitkeep
+data/processed/**
+!data/processed/**/
+!data/processed/**/.gitkeep
+data/evaluation/**
+!data/evaluation/**/
+!data/evaluation/**/.gitkeep
 
 # IDE & OS
 .vscode/

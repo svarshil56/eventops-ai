@@ -5,6 +5,10 @@ pydantic>=2.9.0,<3.0.0
 pydantic-settings>=2.6.0,<3.0.0
 python-dotenv>=1.0.1,<2.0.0
 
+# Data Preparation & Read-Only Schema Inspection (Phase 1)
+psycopg[binary]>=3.2.0,<4.0.0
+pypdf>=5.0.0,<6.0.0
+
 # Testing & Quality
 pytest>=8.3.0,<9.0.0
 httpx>=0.27.0,<1.0.0

@@ -1,0 +1,29 @@
+-- =============================================================================
+-- STATUS: UNVALIDATED TEMPLATE — AWAITING LIVE NEON SCHEMA INSPECTION
+-- File:   scripts/database/event_overview.sql
+-- Purpose: Retrieve non-PII event overview metadata for operational queries.
+-- Access: READ-ONLY. Never modify existing event-management tables.
+--
+-- Expected output columns (to be mapped to actual schema after inspection):
+--   event_id, event_name, category, event_date, start_time, end_time,
+--   venue, capacity, is_active, rulebook_url
+--
+-- Placeholders below MUST be replaced with verified table/column names from
+-- docs/DATABASE_SCHEMA.md after running scripts/database/inspect_schema.py.
+-- =============================================================================
+
+-- SELECT
+--     e.<event_id_col>       AS event_id,
+--     e.<event_name_col>     AS event_name,
+--     c.<category_name_col>  AS category,
+--     e.<event_date_col>     AS event_date,
+--     e.<start_time_col>     AS start_time,
+--     e.<end_time_col>       AS end_time,
+--     e.<venue_col>          AS venue,
+--     e.<capacity_col>       AS capacity,
+--     e.<is_active_col>      AS is_active,
+--     e.<rulebook_url_col>   AS rulebook_url
+-- FROM <events_table> AS e
+-- LEFT JOIN <categories_table> AS c
+--   ON e.<category_fk_col> = c.<category_id_col>
+-- ORDER BY e.<event_date_col>, e.<event_name_col>;

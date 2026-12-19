@@ -1,0 +1,22 @@
+-- =============================================================================
+-- STATUS: UNVALIDATED TEMPLATE — AWAITING LIVE NEON SCHEMA INSPECTION
+-- File:   scripts/database/registrations_by_date.sql
+-- Purpose: Aggregate confirmed registrations grouped by event date (no PII).
+-- Access: READ-ONLY.
+--
+-- Expected output columns:
+--   event_date, event_count, confirmed_registrations
+--
+-- Validate timezone handling (UTC vs. local event timezone) on timestamp cols.
+-- =============================================================================
+
+-- SELECT
+--     e.<event_date_col>::date AS event_date,
+--     COUNT(DISTINCT e.<event_id_col>) AS event_count,
+--     COUNT(r.<reg_id_col>) AS confirmed_registrations
+-- FROM <events_table> AS e
+-- LEFT JOIN <registrations_table> AS r
+--   ON r.<event_fk_col> = e.<event_id_col>
+--  AND r.<status_col> = '<confirmed_status_value>'
+-- GROUP BY e.<event_date_col>::date
+-- ORDER BY event_date;

@@ -1,0 +1,27 @@
+-- =============================================================================
+-- STATUS: UNVALIDATED TEMPLATE — AWAITING LIVE NEON SCHEMA INSPECTION
+-- File:   scripts/database/registrations_per_event.sql
+-- Purpose: Compute confirmed registration counts per event (aggregate, no PII).
+-- Access: READ-ONLY.
+--
+-- Expected output columns:
+--   event_id, event_name, confirmed_registrations
+--
+-- Business rules to validate before enabling:
+--   1. What status/flag defines a confirmed registration?
+--   2. Are cancelled/refunded/failed records excluded?
+--   3. Are pass purchases separate from event registrations?
+--   4. How are team registrations counted (per team vs. per member)?
+--   5. Are duplicate registrations prevented or deduplicated with DISTINCT?
+-- =============================================================================
+
+-- SELECT
+--     e.<event_id_col>   AS event_id,
+--     e.<event_name_col> AS event_name,
+--     COUNT(r.<reg_id_col>) AS confirmed_registrations
+-- FROM <events_table> AS e
+-- LEFT JOIN <registrations_table> AS r
+--   ON r.<event_fk_col> = e.<event_id_col>
+--  AND r.<status_col> = '<confirmed_status_value>'
+-- GROUP BY e.<event_id_col>, e.<event_name_col>
+-- ORDER BY confirmed_registrations DESC, e.<event_name_col>;
