@@ -1,0 +1,53 @@
+"""FastAPI application entry point for EventOps AI."""
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.routes import health
+from app.core.config import get_settings
+from app.core.exceptions import register_exception_handlers
+from app.core.logging import configure_logging
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Application startup and shutdown lifecycle."""
+    settings = get_settings()
+    configure_logging(debug=settings.app_debug)
+    logger.info("Starting EventOps AI backend: %s", settings.safe_summary())
+    yield
+    logger.info("Shutting down EventOps AI backend")
+
+
+def create_app() -> FastAPI:
+    """Build and configure the FastAPI application instance."""
+    settings = get_settings()
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        description="Event intelligence layer for RAG, live SQL metrics, and proactive alerts.",
+        debug=settings.app_debug,
+        lifespan=lifespan,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    register_exception_handlers(app)
+    app.include_router(health.router)
+
+    return app
+
+
+app = create_app()

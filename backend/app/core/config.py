@@ -1,0 +1,79 @@
+"""Environment-based application configuration using Pydantic Settings."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Typed application settings loaded from environment variables or .env file.
+
+    External service credentials (Neon, Pinecone, Hugging Face) are optional in
+    Phase 0 so the application foundation can start and be tested independently.
+    They will be enforced strictly as each corresponding phase is enabled.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # Application
+    app_env: Literal["development", "staging", "production", "test"] = "development"
+    app_name: str = "EventOps AI"
+    app_version: str = "0.1.0"
+    app_debug: bool = False
+    api_host: str = "0.0.0.0"
+    api_port: int = Field(default=8000, ge=1, le=65535)
+    cors_origins: str = "http://localhost:3000"
+
+    # Neon PostgreSQL (Phase 1+)
+    database_url: SecretStr | None = None
+
+    # Pinecone (Phase 2+)
+    pinecone_api_key: SecretStr | None = None
+    pinecone_index_name: str | None = None
+
+    # Embedding Model (Phase 2+)
+    embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
+
+    # LLM (Phase 4+)
+    hf_token: SecretStr | None = None
+    llm_model_name: str | None = None
+
+    # RAG Configuration
+    rag_top_k: int = Field(default=5, ge=1, le=50)
+    rag_rerank_top_k: int = Field(default=5, ge=1, le=50)
+
+    # Alert Configuration
+    registration_warning_threshold: float = Field(default=85.0, gt=0.0, le=100.0)
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Parse comma-separated CORS origins into a clean list."""
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    def safe_summary(self) -> dict[str, object]:
+        """Return non-sensitive config summary safe for logging."""
+        return {
+            "app_name": self.app_name,
+            "app_env": self.app_env,
+            "app_version": self.app_version,
+            "app_debug": self.app_debug,
+            "database_configured": self.database_url is not None
+            and bool(self.database_url.get_secret_value()),
+            "pinecone_configured": self.pinecone_api_key is not None
+            and bool(self.pinecone_api_key.get_secret_value()),
+            "llm_configured": self.hf_token is not None and bool(self.hf_token.get_secret_value()),
+            "registration_warning_threshold": self.registration_warning_threshold,
+        }
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return cached Settings singleton instance."""
+    return Settings()
