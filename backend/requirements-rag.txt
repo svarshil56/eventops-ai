@@ -1,0 +1,5 @@
+# Optional / Heavy RAG Runtime Dependencies (Phase 2+)
+# Install separately when running live embeddings and Pinecone ingestion:
+#   pip install -r requirements.txt -r requirements-rag.txt
+sentence-transformers>=3.3.0,<4.0.0
+pinecone>=5.4.0,<7.0.0

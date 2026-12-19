@@ -37,9 +37,11 @@ class Settings(BaseSettings):
     # Pinecone (Phase 2+)
     pinecone_api_key: SecretStr | None = None
     pinecone_index_name: str | None = None
+    pinecone_namespace: str = "eventops-dev"
 
     # Embedding Model (Phase 2+)
     embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_normalize: bool = True
 
     # LLM (Phase 4+)
     hf_token: SecretStr | None = None
@@ -48,6 +50,11 @@ class Settings(BaseSettings):
     # RAG Configuration
     rag_top_k: int = Field(default=5, ge=1, le=50)
     rag_rerank_top_k: int = Field(default=5, ge=1, le=50)
+    rag_chunk_size_tokens: int = Field(default=500, ge=50, le=2000)
+    rag_chunk_overlap_tokens: int = Field(default=75, ge=0, le=500)
+    rag_chunk_store_path: str = "data/processed/chunks_store.json"
+    rag_ingest_manifest_path: str = "data/processed/ingestion_manifest.json"
+    rag_admin_api_key: SecretStr | None = None
 
     # Alert Configuration
     registration_warning_threshold: float = Field(default=85.0, gt=0.0, le=100.0)
