@@ -1,8 +1,10 @@
+import { getAuthHeaders } from "@/lib/auth";
 import { env } from "@/lib/env";
 import type { AlertItem, AlertListResponse } from "@/types/alerts";
 
 export async function fetchActiveAlerts(): Promise<AlertListResponse> {
-  const response = await fetch(env.endpoints.alertsActive, { cache: "no-store" });
+  const headers = await getAuthHeaders();
+  const response = await fetch(env.endpoints.alertsActive, { cache: "no-store", headers });
   if (!response.ok) {
     throw new Error(`Failed to fetch active alerts (${response.status}).`);
   }
@@ -10,7 +12,8 @@ export async function fetchActiveAlerts(): Promise<AlertListResponse> {
 }
 
 export async function fetchAlertHistory(): Promise<AlertListResponse> {
-  const response = await fetch(env.endpoints.alertsHistory, { cache: "no-store" });
+  const headers = await getAuthHeaders();
+  const response = await fetch(env.endpoints.alertsHistory, { cache: "no-store", headers });
   if (!response.ok) {
     throw new Error(`Failed to fetch alert history (${response.status}).`);
   }
@@ -18,7 +21,11 @@ export async function fetchAlertHistory(): Promise<AlertListResponse> {
 }
 
 export async function acknowledgeAlert(alertId: string): Promise<AlertItem> {
-  const response = await fetch(env.endpoints.alertAcknowledge(alertId), { method: "PATCH" });
+  const headers = await getAuthHeaders();
+  const response = await fetch(env.endpoints.alertAcknowledge(alertId), {
+    method: "PATCH",
+    headers,
+  });
   if (!response.ok) {
     throw new Error(`Failed to acknowledge alert (${response.status}).`);
   }
@@ -26,7 +33,11 @@ export async function acknowledgeAlert(alertId: string): Promise<AlertItem> {
 }
 
 export async function resolveAlert(alertId: string): Promise<AlertItem> {
-  const response = await fetch(env.endpoints.alertResolve(alertId), { method: "PATCH" });
+  const headers = await getAuthHeaders();
+  const response = await fetch(env.endpoints.alertResolve(alertId), {
+    method: "PATCH",
+    headers,
+  });
   if (!response.ok) {
     throw new Error(`Failed to resolve alert (${response.status}).`);
   }

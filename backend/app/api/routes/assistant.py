@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.dependencies import SettingsDep
+from app.core.auth import CurrentUserDep
 from app.orchestration.schemas import (
     AssistantQueryRequest,
     AssistantQueryResponse,
@@ -21,6 +22,7 @@ router = APIRouter(prefix="/api", tags=["assistant"])
 def assistant_query(
     payload: AssistantQueryRequest,
     settings: SettingsDep,
+    _user: CurrentUserDep,
 ) -> AssistantQueryResponse:
     orchestrator = build_orchestrator(settings)
     result = orchestrator.handle_query(

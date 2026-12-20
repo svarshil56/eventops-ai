@@ -20,6 +20,7 @@ from app.alerts.service import (
     get_monitoring_scheduler,
 )
 from app.api.dependencies import SettingsDep
+from app.core.auth import CurrentUserDep
 
 router = APIRouter(prefix="/api/alerts", tags=["alerts"])
 
@@ -106,7 +107,7 @@ def alerts_health(settings: SettingsDep) -> AlertsHealthResponse:
 
 
 @router.get("", response_model=AlertListResponse, summary="List all alert records")
-def list_alerts(settings: SettingsDep) -> AlertListResponse:
+def list_alerts(settings: SettingsDep, _user: CurrentUserDep) -> AlertListResponse:
     db_ok = _db_configured(settings)
     return AlertListResponse(
         alerts=[_to_schema(a) for a in _active_repo(settings).list_all()],
@@ -118,7 +119,7 @@ def list_alerts(settings: SettingsDep) -> AlertListResponse:
 
 
 @router.get("/active", response_model=AlertListResponse, summary="List active alerts")
-def list_active_alerts(settings: SettingsDep) -> AlertListResponse:
+def list_active_alerts(settings: SettingsDep, _user: CurrentUserDep) -> AlertListResponse:
     db_ok = _db_configured(settings)
     return AlertListResponse(
         alerts=[_to_schema(a) for a in _active_repo(settings).list_active()],
@@ -130,7 +131,7 @@ def list_active_alerts(settings: SettingsDep) -> AlertListResponse:
 
 
 @router.get("/history", response_model=AlertListResponse, summary="List historical alerts")
-def list_alert_history(settings: SettingsDep) -> AlertListResponse:
+def list_alert_history(settings: SettingsDep, _user: CurrentUserDep) -> AlertListResponse:
     db_ok = _db_configured(settings)
     return AlertListResponse(
         alerts=[_to_schema(a) for a in _active_repo(settings).list_history()],
@@ -142,7 +143,9 @@ def list_alert_history(settings: SettingsDep) -> AlertListResponse:
 
 
 @router.patch("/{alert_id}/acknowledge", response_model=AlertSchema, summary="Acknowledge alert")
-def acknowledge_alert(alert_id: str, settings: SettingsDep) -> AlertSchema:
+def acknowledge_alert(
+    alert_id: str, settings: SettingsDep, _user: CurrentUserDep
+) -> AlertSchema:
     repo = _active_repo(settings)
     try:
         updated = repo.update_status(alert_id, AlertStatus.ACKNOWLEDGED)
@@ -154,7 +157,7 @@ def acknowledge_alert(alert_id: str, settings: SettingsDep) -> AlertSchema:
 
 
 @router.patch("/{alert_id}/resolve", response_model=AlertSchema, summary="Resolve alert")
-def resolve_alert(alert_id: str, settings: SettingsDep) -> AlertSchema:
+def resolve_alert(alert_id: str, settings: SettingsDep, _user: CurrentUserDep) -> AlertSchema:
     repo = _active_repo(settings)
     try:
         updated = repo.update_status(alert_id, AlertStatus.RESOLVED)
@@ -172,6 +175,7 @@ def resolve_alert(alert_id: str, settings: SettingsDep) -> AlertSchema:
 )
 def manual_evaluate_alerts(
     settings: SettingsDep,
+    _user: CurrentUserDep,
     x_admin_api_key: str | None = Header(default=None),
 ) -> EvaluationSummarySchema:
     _verify_admin_access(settings, x_admin_api_key)

@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import APIRouter, Header, HTTPException, status
 
 from app.api.dependencies import SettingsDep
+from app.core.auth import CurrentUserDep
 from app.rag.embeddings.base import EmbeddingError
 from app.rag.generation.base import LLMProviderError
 from app.rag.ingestion.loaders import DocumentLoadError
@@ -18,7 +19,7 @@ from app.rag.service import (
     build_embedder,
     build_hybrid_retriever,
     build_ingestion_pipeline,
-    build_pinecone_store,
+    build_vector_store,
 )
 from app.rag.vector_store.base import VectorStoreError
 from app.schemas.rag import (
@@ -72,32 +73,28 @@ def _resolve_allowed_ingest_path(requested: str, allowed_root_str: str) -> Path:
 
 @router.get("/health", response_model=RagHealthResponse, summary="RAG component health check")
 def rag_health(settings: SettingsDep) -> RagHealthResponse:
-    """Report availability of the embedding model and Pinecone index without exposing secrets."""
+    """Report availability of the embedding model and active vector store without secrets."""
     embedder = build_embedder(settings)
     embedding_available = embedder.is_available()
 
-    pinecone_configured = bool(
-        settings.pinecone_api_key
-        and settings.pinecone_api_key.get_secret_value()
-        and settings.pinecone_index_name
-    )
-    pinecone_available = False
-    if pinecone_configured:
+    store_configured = settings.vector_store_configured
+    store_available = False
+    if store_configured:
         try:
-            store = build_pinecone_store(settings)
-            pinecone_available = store.health_check()
+            store = build_vector_store(settings)
+            store_available = store.health_check()
         except VectorStoreError:
-            pinecone_available = False
+            store_available = False
 
     return RagHealthResponse(
         embedding_model=settings.embedding_model_name,
         embedding_available=embedding_available,
-        pinecone_configured=pinecone_configured,
-        pinecone_available=pinecone_available,
-        namespace=settings.pinecone_namespace,
+        pinecone_configured=store_configured,
+        pinecone_available=store_available,
+        namespace=settings.active_vector_namespace,
         chunk_size_tokens=settings.rag_chunk_size_tokens,
         chunk_overlap_tokens=settings.rag_chunk_overlap_tokens,
-        ready=embedding_available and pinecone_available,
+        ready=embedding_available and store_available,
     )
 
 
@@ -105,6 +102,7 @@ def rag_health(settings: SettingsDep) -> RagHealthResponse:
 def ingest_documents(
     payload: RagIngestRequest,
     settings: SettingsDep,
+    _user: CurrentUserDep,
     x_admin_api_key: str | None = Header(default=None),
 ) -> RagIngestResponse:
     """Trigger idempotent document ingestion (protected admin/dev workflow)."""
@@ -150,6 +148,7 @@ def ingest_documents(
 def search_documents(
     payload: RagSearchRequest,
     settings: SettingsDep,
+    _user: CurrentUserDep,
 ) -> RagSearchResponse:
     """Return top-K semantically similar chunks without LLM answer generation."""
     top_k = payload.top_k if payload.top_k is not None else settings.rag_top_k
@@ -193,6 +192,7 @@ def search_documents(
 def ask_question(
     payload: RagAskRequest,
     settings: SettingsDep,
+    _user: CurrentUserDep,
 ) -> RagAskResponse:
     """Retrieve evidence via hybrid RAG and generate a strictly cited answer."""
     top_k = payload.top_k if payload.top_k is not None else settings.rag_top_k

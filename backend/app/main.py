@@ -43,7 +43,7 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Admin-API-Key", "X-Request-ID"],
+        allow_headers=["Authorization", "Content-Type", "X-Admin-API-Key", "X-Request-ID"],
     )
 
     @app.middleware("http")

@@ -1,3 +1,4 @@
+import { getAuthHeaders } from "@/lib/auth";
 import { env } from "@/lib/env";
 import type {
   AssistantQueryRequest,
@@ -11,9 +12,10 @@ export async function queryAssistant(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), env.requestTimeoutMs);
   try {
+    const headers = await getAuthHeaders({ "Content-Type": "application/json" });
     const response = await fetch(env.endpoints.assistantQuery, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
@@ -32,13 +34,20 @@ export async function queryAssistant(
 }
 
 export async function fetchSystemStatus(): Promise<SystemStatusResponse | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
   try {
-    const response = await fetch(env.endpoints.systemStatus, { cache: "no-store" });
+    const response = await fetch(env.endpoints.systemStatus, {
+      cache: "no-store",
+      signal: controller.signal,
+    });
     if (!response.ok) {
       return null;
     }
     return (await response.json()) as SystemStatusResponse;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }

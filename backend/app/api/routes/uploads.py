@@ -11,6 +11,7 @@ from fastapi import APIRouter, BackgroundTasks, File, Header, HTTPException, Upl
 from pydantic import BaseModel
 
 from app.api.dependencies import SettingsDep
+from app.core.auth import CurrentUserDep
 from app.core.config import Settings
 from app.rag.ingestion.jobs import (
     UploadJob,
@@ -150,6 +151,7 @@ def _process_upload_job(
 async def upload_document(
     background_tasks: BackgroundTasks,
     settings: SettingsDep,
+    _user: CurrentUserDep,
     file: Annotated[UploadFile, File()],
     x_admin_api_key: str | None = Header(default=None),
 ) -> UploadJobSchema:
@@ -199,7 +201,7 @@ async def upload_document(
 
 
 @router.get("/uploads", response_model=list[UploadJobSchema], summary="List recent upload jobs")
-def list_uploads() -> list[UploadJobSchema]:
+def list_uploads(_user: CurrentUserDep) -> list[UploadJobSchema]:
     return [_to_schema(j) for j in get_upload_job_store().list_recent()]
 
 
@@ -208,7 +210,7 @@ def list_uploads() -> list[UploadJobSchema]:
     response_model=UploadJobSchema,
     summary="Inspect single upload job status",
 )
-def get_upload_status(job_id: str) -> UploadJobSchema:
+def get_upload_status(job_id: str, _user: CurrentUserDep) -> UploadJobSchema:
     job = get_upload_job_store().get(job_id)
     if job is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Upload job not found.")

@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.dependencies import SettingsDep
+from app.core.auth import CurrentUserDep
 from app.intelligence.service import handle_intelligence_query
 from app.schemas.intelligence import IntelligenceQueryRequest, IntelligenceQueryResponse
 from app.schemas.rag import CitationSchema
@@ -14,6 +15,7 @@ router = APIRouter(prefix="/api/intelligence", tags=["intelligence"])
 def intelligence_query(
     payload: IntelligenceQueryRequest,
     settings: SettingsDep,
+    _user: CurrentUserDep,
 ) -> IntelligenceQueryResponse:
     """Route a question to read-only SQL tools, RAG, or both while distinguishing sources."""
     result = handle_intelligence_query(

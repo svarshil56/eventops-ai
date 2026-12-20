@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { getAuthHeaders, getAuthToken } from "@/lib/auth";
 import { env } from "@/lib/env";
 
 const ALLOWED_EXTENSIONS = [".pdf", ".txt", ".md"];
@@ -151,7 +152,12 @@ export function UploadManagerProvider({ children }: { children: ReactNode }) {
 
       const form = new FormData();
       form.append("file", item.file);
-      xhr.send(form);
+      void getAuthToken().then((token) => {
+        if (token) {
+          xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+        }
+        xhr.send(form);
+      });
     }
   }, []);
 
@@ -174,7 +180,10 @@ export function UploadManagerProvider({ children }: { children: ReactNode }) {
     const timer = setInterval(() => {
       for (const item of polling) {
         if (!item.jobId) continue;
-        void fetch(env.endpoints.ragUploadStatus(item.jobId), { cache: "no-store" })
+        void getAuthHeaders()
+          .then((headers) =>
+            fetch(env.endpoints.ragUploadStatus(item.jobId!), { cache: "no-store", headers }),
+          )
           .then((res) => (res.ok ? res.json() : null))
           .then((job: { status: string; chunks_created?: number; error?: string } | null) => {
             if (!job) return;

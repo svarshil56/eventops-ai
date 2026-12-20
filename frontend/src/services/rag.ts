@@ -1,3 +1,4 @@
+import { getAuthHeaders } from "@/lib/auth";
 import { env } from "@/lib/env";
 import type {
   IntelligenceQueryRequest,
@@ -13,9 +14,10 @@ async function postJson<TResponse>(url: string, payload: unknown): Promise<TResp
   const timer = setTimeout(() => controller.abort(), env.requestTimeoutMs);
 
   try {
+    const headers = await getAuthHeaders({ "Content-Type": "application/json" });
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
