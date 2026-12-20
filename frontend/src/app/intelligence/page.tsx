@@ -1,0 +1,140 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { AppShell } from "@/components/layout/AppShell";
+import { queryIntelligence } from "@/services/rag";
+import type { IntelligenceQueryResponse } from "@/types/rag";
+
+const QUICK_QUERIES = [
+  "Compare registrations across all events.",
+  "Which event has the highest number of registrations?",
+  "What is the registration capacity utilisation for SYNAPSE?",
+  "List events overview and venues.",
+] as const;
+
+export default function IntelligencePage() {
+  const [question, setQuestion] = useState("");
+  const [data, setData] = useState<IntelligenceQueryResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function runQuery(q: string) {
+    const trimmed = q.trim();
+    if (!trimmed || loading) return;
+    setLoading(true);
+    setError(null);
+    setQuestion(trimmed);
+    try {
+      const resp = await queryIntelligence({ question: trimmed });
+      setData(resp);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to query live intelligence API.");
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    void runQuery(question);
+  }
+
+  return (
+    <AppShell
+      title="Live Intelligence"
+      subtitle="Allowlisted read-only SQL metrics via POST /api/intelligence/query"
+    >
+      <div className="space-y-5">
+        <div className="flex flex-wrap gap-2">
+          {QUICK_QUERIES.map((q) => (
+            <button
+              key={q}
+              type="button"
+              disabled={loading}
+              onClick={() => void runQuery(q)}
+              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:border-sky-600 hover:text-white disabled:opacity-50"
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex gap-2">
+          <input
+            type="text"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ask an operational question (counts, capacity, schedules, venues)…"
+            className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={loading || !question.trim()}
+            className="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-50"
+          >
+            {loading ? "Running…" : "Run Query"}
+          </button>
+        </form>
+
+        {error ? (
+          <div className="rounded-xl border border-rose-800/70 bg-rose-950/40 p-4 text-sm text-rose-200">
+            {error}
+          </div>
+        ) : data ? (
+          <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold uppercase tracking-wider text-sky-300">
+                Source: {data.source_type} · Status: {data.status}
+              </span>
+              {data.data_retrieved_at ? (
+                <span className="font-mono text-emerald-400">
+                  Retrieved: {data.data_retrieved_at}
+                </span>
+              ) : null}
+            </div>
+            <p className="text-sm text-slate-200">{data.answer}</p>
+            {data.warnings.length > 0 ? (
+              <ul className="space-y-1 text-xs text-amber-300">
+                {data.warnings.map((w) => (
+                  <li key={w}>⚠ {w}</li>
+                ))}
+              </ul>
+            ) : null}
+            {data.metrics.length > 0 ? (
+              <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/70">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-800 text-slate-400">
+                    <tr>
+                      {Object.keys(data.metrics[0]).map((col) => (
+                        <th key={col} className="px-3 py-2 font-medium">
+                          {col}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/70 text-slate-200">
+                    {data.metrics.map((row, i) => (
+                      <tr key={i}>
+                        {Object.keys(data.metrics[0]).map((col) => (
+                          <td key={col} className="px-3 py-2 font-mono">
+                            {String(row[col] ?? "—")}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6 text-sm text-slate-400">
+            Select a quick query above or type a structured operational question. Results reflect
+            actual backend responses — never fabricated client-side calculations.
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}

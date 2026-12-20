@@ -15,6 +15,7 @@ export const env = {
     intelligenceQuery: `${apiBaseUrl}/api/intelligence/query`,
     alertsActive: `${apiBaseUrl}/api/alerts/active`,
     alertsHistory: `${apiBaseUrl}/api/alerts/history`,
+    alertsHealth: `${apiBaseUrl}/api/alerts/health`,
     alertAcknowledge: (id: string) => `${apiBaseUrl}/api/alerts/${encodeURIComponent(id)}/acknowledge`,
     alertResolve: (id: string) => `${apiBaseUrl}/api/alerts/${encodeURIComponent(id)}/resolve`,
     assistantQuery: `${apiBaseUrl}/api/assistant/query`,
