@@ -27,15 +27,15 @@ export function ChatInput({ disabled, onSubmit }: ChatInputProps) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         disabled={disabled}
-        placeholder="Ask about rulebooks, registration requirements, or campus entry guidelines…"
-        className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none disabled:opacity-60"
+        placeholder="Ask about rulebooks, registration counts, or active capacity alerts…"
+        className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-white px-4 py-2.5 text-sm text-[#171614] placeholder:text-[#8e8a82] focus:border-[#c84b31] focus:outline-none disabled:opacity-60"
       />
       <button
         type="submit"
         disabled={disabled || !value.trim()}
-        className="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-[var(--radius-control)] bg-[#171614] px-5 py-2.5 text-sm font-medium text-[#f6f4ef] transition hover:bg-[#c84b31] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Search
+        Ask
       </button>
     </form>
   );

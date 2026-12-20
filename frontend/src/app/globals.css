@@ -1,20 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #09090b;
-  --bg-sidebar: #0d0d10;
-  --bg-surface: #111115;
-  --bg-elevated: #17171c;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-tertiary: #71717a;
-  --accent: #38bdf8;
-  --accent-muted: rgba(56, 189, 248, 0.12);
-  --radius-card: 14px;
-  --radius-control: 10px;
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --bg-canvas: #f6f4ef;
+  --bg-sidebar: #efece6;
+  --bg-surface: #ffffff;
+  --bg-elevated: #fdfcf9;
+  --bg-subtle: #ebe7df;
+  --border-subtle: rgba(23, 22, 20, 0.1);
+  --border-strong: rgba(23, 22, 20, 0.2);
+  --text-primary: #171614;
+  --text-secondary: #5e5b55;
+  --text-tertiary: #8e8a82;
+  --accent: #c84b31;
+  --accent-hover: #ad3d25;
+  --accent-muted: rgba(200, 75, 49, 0.1);
+  --sage: #2d6a4f;
+  --ochre: #b45309;
+  --crimson: #9b2226;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --shadow-soft: 0 1px 2px rgba(23, 22, 20, 0.05), 0 12px 32px rgba(23, 22, 20, 0.08);
   --motion-fast: 160ms;
   --motion-base: 240ms;
 }
@@ -27,6 +32,10 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
 }
 
 .tabular-nums {
@@ -49,7 +58,7 @@ body {
 }
 
 *:focus-visible {
-  outline: 2px solid rgba(56, 189, 248, 0.65);
+  outline: 2px solid rgba(200, 75, 49, 0.55);
   outline-offset: 2px;
 }
 
@@ -61,11 +70,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(23, 22, 20, 0.16);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(23, 22, 20, 0.28);
 }
 
 @media (prefers-reduced-motion: reduce) {

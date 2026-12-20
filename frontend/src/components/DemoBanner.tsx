@@ -5,10 +5,10 @@ export function DemoBanner() {
   return (
     <div
       role="status"
-      className="border-b border-amber-700/60 bg-amber-950/70 px-4 py-2 text-center text-xs font-medium tracking-wide text-amber-200"
+      className="border-b border-[#b45309]/25 bg-[#fdf3e7] px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-[#92400e]"
     >
-      DEMO ENVIRONMENT — SYNTHETIC DATA & DETERMINISTIC DEMO PROVIDERS (NOT LIVE PRODUCTION
-      DATABASE)
+      DEMO ENVIRONMENT — Synthetic fixtures &amp; deterministic demo providers (not live production
+      database)
     </div>
   );
 }

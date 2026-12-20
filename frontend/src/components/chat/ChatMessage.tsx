@@ -40,7 +40,7 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard API unavailable in restricted contexts.
+      // Clipboard unavailable.
     }
   }
 
@@ -49,21 +49,21 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
       <div
         className={`w-full max-w-3xl rounded-[var(--radius-card)] border p-4 text-[13.5px] leading-relaxed ${
           isUser
-            ? "border-sky-400/20 bg-sky-500/10 text-zinc-100"
+            ? "border-[#171614] bg-[#171614] text-[#f6f4ef]"
             : turn.error
-              ? "border-rose-400/25 bg-rose-500/10 text-rose-200"
-              : "border-white/[0.08] bg-[var(--bg-surface)] text-zinc-200"
+              ? "border-[#9b2226]/25 bg-[#9b2226]/5 text-[#9b2226]"
+              : "border-[var(--border-subtle)] bg-[#f6f4ef]/75 text-[#171614]"
         }`}
       >
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           {isUser ? (
-            <span className="text-[11px] font-medium text-sky-300">You</span>
+            <span className="text-[11px] font-medium text-[#d6d2c9]">You</span>
           ) : (
             <Badge tone={badgeMeta.tone}>{badgeMeta.label}</Badge>
           )}
           <div className="flex items-center gap-3">
             {turn.dataRetrievedAt ? (
-              <span className="tabular-nums font-mono text-[10px] text-emerald-400">
+              <span className="tabular-nums font-mono text-[10px] text-[#2d6a4f]">
                 {turn.dataRetrievedAt}
               </span>
             ) : null}
@@ -73,7 +73,7 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
                   <button
                     type="button"
                     onClick={onRetry}
-                    className="text-[11px] font-medium text-sky-400 transition hover:text-sky-300"
+                    className="text-[11px] font-medium text-[#c84b31] hover:underline"
                   >
                     Retry
                   </button>
@@ -81,7 +81,7 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
                 <button
                   type="button"
                   onClick={() => void handleCopy()}
-                  className="text-[11px] text-zinc-500 transition hover:text-zinc-200"
+                  className="text-[11px] text-[#8e8a82] transition hover:text-[#171614]"
                 >
                   {copied ? "Copied" : "Copy"}
                 </button>
@@ -93,9 +93,9 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
         <p className="whitespace-pre-wrap">{turn.error ?? turn.content}</p>
 
         {turn.metrics && turn.metrics.length > 0 ? (
-          <div className="mt-3 overflow-x-auto rounded-lg border border-white/[0.08] bg-black/30">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/[0.08] text-zinc-400">
+              <thead className="border-b border-[var(--border-subtle)] bg-[#f6f4ef] text-[#5e5b55]">
                 <tr>
                   {Object.keys(turn.metrics[0]).map((col) => (
                     <th key={col} className="px-3 py-2 font-medium">
@@ -104,9 +104,9 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="tabular-nums divide-y divide-white/[0.05] text-zinc-200">
+              <tbody className="tabular-nums divide-y divide-[var(--border-subtle)] text-[#171614]">
                 {turn.metrics.map((row, i) => (
-                  <tr key={i} className="hover:bg-white/[0.02]">
+                  <tr key={i}>
                     {Object.keys(turn.metrics![0]).map((col) => (
                       <td key={col} className="px-3 py-2 font-mono">
                         {String(row[col] ?? "—")}
@@ -120,7 +120,7 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
         ) : null}
 
         {turn.warnings && turn.warnings.length > 0 ? (
-          <ul className="mt-3 space-y-1 text-xs text-amber-300/90">
+          <ul className="mt-3 space-y-1 text-xs text-[#b45309]">
             {turn.warnings.map((warning) => (
               <li key={warning}>Note: {warning}</li>
             ))}

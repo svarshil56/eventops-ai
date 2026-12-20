@@ -6,25 +6,25 @@ interface SystemStatusPanelProps {
 
 export function SystemStatusPanel({ services }: SystemStatusPanelProps) {
   return (
-    <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {services.map((svc) => (
         <div
           key={svc.name}
-          className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs"
+          className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-4 text-xs transition hover:border-[var(--border-strong)]"
         >
-          <div className="flex items-center gap-2 font-medium text-slate-200">
+          <div className="flex items-center gap-2 font-medium text-[#171614]">
             <span
               className={`h-2 w-2 rounded-full ${
                 svc.operational
-                  ? "bg-emerald-400"
+                  ? "bg-[#2d6a4f]"
                   : svc.configured
-                    ? "bg-amber-400"
-                    : "bg-slate-600"
+                    ? "bg-[#b45309]"
+                    : "bg-[#c8c3b8]"
               }`}
             />
             {svc.name}
           </div>
-          <p className="mt-1 text-slate-400">{svc.detail}</p>
+          <p className="mt-1 text-[#5e5b55]">{svc.detail}</p>
         </div>
       ))}
     </div>

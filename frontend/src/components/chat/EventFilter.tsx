@@ -24,7 +24,7 @@ export function EventFilter({
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <label htmlFor="event-id-filter" className="block text-xs font-medium text-slate-400">
+        <label htmlFor="event-id-filter" className="block text-xs font-medium text-[#5e5b55]">
           Event ID filter (optional)
         </label>
         <input
@@ -32,20 +32,20 @@ export function EventFilter({
           type="text"
           value={eventId}
           onChange={(e) => onEventIdChange(e.target.value)}
-          placeholder="e.g. evt-hackathon"
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+          placeholder="e.g. demo-synapse"
+          className="w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#f6f4ef]/60 px-3 py-2 text-sm text-[#171614] placeholder:text-[#8e8a82] focus:border-[#c84b31] focus:outline-none"
         />
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="doc-type-filter" className="block text-xs font-medium text-slate-400">
+        <label htmlFor="doc-type-filter" className="block text-xs font-medium text-[#5e5b55]">
           Document type
         </label>
         <select
           id="doc-type-filter"
           value={documentType}
           onChange={(e) => onDocumentTypeChange(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
+          className="w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#f6f4ef]/60 px-3 py-2 text-sm text-[#171614] focus:border-[#c84b31] focus:outline-none"
         >
           {DOC_TYPES.map((item) => (
             <option key={item.value} value={item.value}>

@@ -13,14 +13,14 @@ export function AnswerCitation({ citation }: AnswerCitationProps) {
       : "Page unavailable";
 
   return (
-    <details className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs">
-      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-sky-300">
+    <details className="rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-2 text-xs">
+      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-[#c84b31]">
         <span className="font-medium">{citation.document_name}</span>
-        <span className="text-slate-400">{pageLabel}</span>
+        <span className="text-[#8e8a82]">{pageLabel}</span>
       </summary>
-      <div className="mt-2 space-y-1 border-t border-slate-800 pt-2 text-[11px] text-slate-400">
+      <div className="mt-2 space-y-1 border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[#5e5b55]">
         <div>Source: {citation.source_reference}</div>
-        <div>Chunk ID: {citation.chunk_id}</div>
+        <div className="font-mono">Chunk ID: {citation.chunk_id}</div>
         {citation.event_id ? <div>Event: {citation.event_id}</div> : null}
       </div>
     </details>

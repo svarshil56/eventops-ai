@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { CommandPalette } from "@/components/ui/CommandPalette";
 import { ActivityIndicator } from "@/components/layout/ActivityIndicator";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 import {
   IconActivity,
   IconBell,
@@ -37,7 +37,7 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
 
   return (
     <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Desktop Collapsible Sidebar */}
+      {/* Desktop Collapsible Linen Sidebar */}
       <aside
         className={`hidden shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] transition-[width] duration-200 md:flex md:flex-col ${
           collapsed ? "w-16" : "w-60"
@@ -49,15 +49,15 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
           }`}
         >
           <Link href="/" className="flex items-center gap-2.5" title="EventOps AI">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-400/25">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#171614] text-[#f6f4ef]">
               <IconSpark className="h-3.5 w-3.5" />
             </div>
             {!collapsed ? (
               <div className="leading-tight">
-                <div className="text-sm font-semibold tracking-tight text-zinc-100">
-                  EventOps AI
+                <div className="text-sm font-semibold tracking-tight text-[#171614]">
+                  EventOps<span className="text-[#c84b31]">.</span>
                 </div>
-                <div className="text-[10px] tracking-wide text-zinc-500">Intelligence Layer</div>
+                <div className="text-[10px] tracking-wide text-[#8e8a82]">Operations Studio</div>
               </div>
             ) : null}
           </Link>
@@ -76,11 +76,11 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
                   collapsed ? "justify-center px-2" : "gap-2.5 px-3"
                 } ${
                   active
-                    ? "bg-white/[0.07] font-medium text-white ring-1 ring-inset ring-white/[0.08]"
-                    : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
+                    ? "bg-white font-medium text-[#171614] shadow-[0_1px_2px_rgba(23,22,20,0.06)] ring-1 ring-inset ring-black/[0.06]"
+                    : "text-[#5e5b55] hover:bg-black/[0.04] hover:text-[#171614]"
                 }`}
               >
-                <Icon className={`h-4 w-4 ${active ? "text-sky-400" : "text-zinc-500"}`} />
+                <Icon className={`h-4 w-4 ${active ? "text-[#c84b31]" : "text-[#8e8a82]"}`} />
                 {!collapsed ? <span className="truncate">{item.label}</span> : null}
               </Link>
             );
@@ -91,10 +91,10 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
           <button
             type="button"
             onClick={() => setCollapsed((prev) => !prev)}
-            className="flex w-full items-center justify-center rounded-lg px-2 py-1.5 text-[11px] text-zinc-500 transition hover:bg-white/[0.04] hover:text-zinc-200"
+            className="flex w-full items-center justify-center rounded-lg px-2 py-1.5 text-[11px] text-[#8e8a82] transition hover:bg-black/[0.04] hover:text-[#171614]"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            {collapsed ? "»" : "Collapse sidebar"}
+            {collapsed ? "»" : "Collapse rail"}
           </button>
         </div>
       </aside>
@@ -104,11 +104,13 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
         <div className="fixed inset-0 z-40 flex md:hidden">
           <div className="w-64 border-r border-[var(--border-strong)] bg-[var(--bg-sidebar)] p-4">
             <div className="mb-4 flex items-center justify-between">
-              <span className="text-sm font-semibold text-white">EventOps AI</span>
+              <span className="text-sm font-semibold text-[#171614]">
+                EventOps<span className="text-[#c84b31]">.</span>
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="rounded px-2 py-1 text-xs text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+                className="rounded px-2 py-1 text-xs text-[#5e5b55] hover:bg-black/[0.05]"
               >
                 Close
               </button>
@@ -125,11 +127,11 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm ${
                       active
-                        ? "bg-white/[0.08] font-medium text-white"
-                        : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
+                        ? "bg-white font-medium text-[#171614]"
+                        : "text-[#5e5b55] hover:bg-black/[0.04]"
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className={`h-4 w-4 ${active ? "text-[#c84b31]" : "text-[#8e8a82]"}`} />
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -139,7 +141,7 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
           <button
             type="button"
             aria-label="Dismiss navigation overlay"
-            className="flex-1 bg-black/60"
+            className="flex-1 bg-[#171614]/30"
             onClick={() => setMobileOpen(false)}
           />
         </div>
@@ -147,22 +149,22 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/85 px-6 backdrop-blur-md">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[#f6f4ef]/88 px-6 backdrop-blur-md">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/[0.05] md:hidden"
+              className="rounded-lg border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-xs text-[#171614] md:hidden"
               aria-label="Open navigation menu"
             >
               Menu
             </button>
             <div className="min-w-0">
-              <h1 className="truncate text-[16px] font-semibold tracking-tight text-white">
+              <h1 className="truncate text-[16px] font-semibold tracking-tight text-[#171614]">
                 {title}
               </h1>
               {subtitle ? (
-                <p className="truncate text-[11px] text-zinc-400">{subtitle}</p>
+                <p className="truncate text-[11px] text-[#5e5b55]">{subtitle}</p>
               ) : null}
             </div>
           </div>

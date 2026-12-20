@@ -92,46 +92,49 @@ export function ChatContainer() {
           <button
             type="button"
             onClick={() => setTurns([])}
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+            className="rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-white px-3 py-1.5 text-xs text-[#5e5b55] transition hover:bg-[#ebe7df] hover:text-[#171614]"
           >
-            Clear Conversation
+            Clear
           </button>
         ) : null
       }
     >
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <aside className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/40 p-4 lg:self-start">
+        <aside className="space-y-5 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-4 lg:self-start">
           <EventFilter
             eventId={eventId}
             documentType={documentType}
             onEventIdChange={setEventId}
             onDocumentTypeChange={setDocumentType}
           />
-          <div className="border-t border-slate-800 pt-4 text-[11px] leading-relaxed text-slate-400">
-            Responses distinguish <strong className="text-slate-200">Live Database</strong>,{" "}
-            <strong className="text-slate-200">Document Evidence</strong>, and{" "}
-            <strong className="text-slate-200">Combined Sources</strong>.
+          <div className="border-t border-[var(--border-subtle)] pt-4 text-[11px] leading-relaxed text-[#8e8a82]">
+            Responses distinguish <strong className="text-[#171614]">Live Database</strong>,{" "}
+            <strong className="text-[#171614]">Document Evidence</strong>, and{" "}
+            <strong className="text-[#171614]">Combined Sources</strong>.
           </div>
         </aside>
 
-        <section className="flex min-h-[65vh] flex-col rounded-xl border border-slate-800 bg-slate-900/30">
-          <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <section className="flex min-h-[68vh] flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white">
+          <div className="flex-1 space-y-4 overflow-y-auto p-6">
             {turns.length === 0 ? (
-              <div className="mx-auto max-w-2xl space-y-5 py-8 text-center">
-                <div>
-                  <h2 className="text-lg font-medium text-white">Ask EventOps AI</h2>
-                  <p className="mt-1 text-sm text-slate-400">
-                    Queries route through <code className="text-slate-200">POST /api/assistant/query</code>.
+              <div className="mx-auto max-w-2xl space-y-6 py-10 text-center">
+                <div className="space-y-2">
+                  <h2 className="font-display text-4xl tracking-tight text-[#171614]">
+                    Ask anything about <span className="italic text-[#c84b31]">your events.</span>
+                  </h2>
+                  <p className="text-sm text-[#5e5b55]">
+                    Grounded in rulebooks and live operational data via{" "}
+                    <code className="text-[#171614]">POST /api/assistant/query</code>.
                   </p>
                 </div>
-                <div className="grid gap-2 text-left sm:grid-cols-2">
+                <div className="grid gap-2.5 text-left sm:grid-cols-2">
                   {SUGGESTED_QUESTIONS.map((q) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => void handleSearch(q)}
                       disabled={loading}
-                      className="rounded-lg border border-slate-800 bg-slate-900/70 p-3 text-xs text-slate-300 transition hover:border-sky-700 hover:text-white disabled:opacity-50"
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[#f6f4ef] p-3.5 text-xs text-[#171614] transition hover:border-[#c84b31]/50 hover:bg-[#efece6] disabled:opacity-50"
                     >
                       {q}
                     </button>
@@ -158,7 +161,7 @@ export function ChatContainer() {
             {loading ? <LoadingIndicator /> : null}
           </div>
 
-          <div className="border-t border-slate-800 bg-slate-950/60 p-4">
+          <div className="border-t border-[var(--border-subtle)] bg-[#f6f4ef]/70 p-4">
             <ChatInput disabled={loading} onSubmit={handleSearch} />
           </div>
         </section>

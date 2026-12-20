@@ -22,57 +22,57 @@ export function ActivityIndicator() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 transition hover:bg-white/[0.08]"
+        className="inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs text-[#171614] transition hover:border-[var(--border-strong)]"
         aria-label="Toggle upload activity panel"
       >
-        {activeCount > 0 ? (
-          <span className="h-2 w-2 animate-pulse rounded-full bg-sky-400" />
-        ) : (
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
-        )}
+        <span
+          className={`h-2 w-2 rounded-full ${
+            activeCount > 0 ? "animate-pulse bg-[#c84b31]" : "bg-[#2d6a4f]"
+          }`}
+        />
         <span>{activeCount > 0 ? `${activeCount} active` : `${items.length} recent`}</span>
       </button>
 
       {open ? (
-        <div className="animate-fade-in-up absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-[var(--radius-card)] border border-white/[0.12] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
-          <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5 text-xs font-medium text-zinc-200">
+        <div className="animate-fade-in-up absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-strong)] bg-white shadow-[var(--shadow-soft)]">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-2.5 text-xs font-medium text-[#171614]">
             <span>Upload Activity</span>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-zinc-500 hover:text-zinc-200"
+              className="text-[#8e8a82] hover:text-[#171614]"
             >
               Close
             </button>
           </div>
-          <ul className="max-h-72 divide-y divide-white/[0.06] overflow-y-auto">
+          <ul className="max-h-72 divide-y divide-[var(--border-subtle)] overflow-y-auto">
             {items.map((item) => (
               <li key={item.id} className="space-y-1.5 px-4 py-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-medium text-zinc-100">{item.filename}</span>
-                  <span className="shrink-0 text-[10px] uppercase tracking-wide text-zinc-400">
+                  <span className="truncate font-medium text-[#171614]">{item.filename}</span>
+                  <span className="shrink-0 text-[10px] uppercase tracking-wide text-[#5e5b55]">
                     {item.status}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                <div className="flex items-center justify-between text-[11px] text-[#8e8a82]">
                   <span>{formatBytes(item.fileSize)}</span>
                   {item.chunksCreated ? <span>{item.chunksCreated} chunk(s)</span> : null}
                 </div>
                 {item.status === "uploading" ? (
-                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-[#ebe7df]">
                     <div
-                      className="h-full rounded-full bg-sky-400 transition-[width] duration-150"
+                      className="h-full rounded-full bg-[#c84b31] transition-[width] duration-150"
                       style={{ width: `${item.progress}%` }}
                     />
                   </div>
                 ) : null}
-                {item.error ? <p className="text-[11px] text-rose-300">{item.error}</p> : null}
+                {item.error ? <p className="text-[11px] text-[#9b2226]">{item.error}</p> : null}
                 <div className="flex gap-3 pt-0.5 text-[11px]">
                   {item.status === "uploading" || item.status === "queued" ? (
                     <button
                       type="button"
                       onClick={() => cancelUpload(item.id)}
-                      className="text-amber-300 hover:underline"
+                      className="text-[#b45309] hover:underline"
                     >
                       Cancel
                     </button>
@@ -81,7 +81,7 @@ export function ActivityIndicator() {
                     <button
                       type="button"
                       onClick={() => retryUpload(item.id)}
-                      className="text-sky-400 hover:underline"
+                      className="text-[#c84b31] hover:underline"
                     >
                       Retry
                     </button>
@@ -89,7 +89,7 @@ export function ActivityIndicator() {
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    className="text-zinc-500 hover:text-zinc-300"
+                    className="text-[#8e8a82] hover:text-[#171614]"
                   >
                     Remove
                   </button>
