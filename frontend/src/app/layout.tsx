@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { DemoBanner } from "@/components/DemoBanner";
+import { UploadManagerProvider } from "@/contexts/UploadManagerContext";
 import "./globals.css";
 
 const inter = Inter({
@@ -23,8 +24,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-100">
-        <DemoBanner />
-        {children}
+        <UploadManagerProvider>
+          <DemoBanner />
+          {children}
+        </UploadManagerProvider>
       </body>
     </html>
   );

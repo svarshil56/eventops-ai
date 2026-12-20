@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import alerts, assistant, health, intelligence, rag
+from app.api.routes import alerts, assistant, health, intelligence, rag, uploads
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, request_id_ctx
@@ -69,6 +69,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(health.router)
     app.include_router(rag.router)
+    app.include_router(uploads.router)
     app.include_router(intelligence.router)
     app.include_router(alerts.router)
     app.include_router(assistant.router)

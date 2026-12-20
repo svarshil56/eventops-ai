@@ -12,6 +12,10 @@ export const env = {
     ragSearch: `${apiBaseUrl}/api/rag/search`,
     ragAsk: `${apiBaseUrl}/api/rag/ask`,
     ragHealth: `${apiBaseUrl}/api/rag/health`,
+    ragUpload: `${apiBaseUrl}/api/rag/upload`,
+    ragUploads: `${apiBaseUrl}/api/rag/uploads`,
+    ragUploadStatus: (jobId: string) =>
+      `${apiBaseUrl}/api/rag/uploads/${encodeURIComponent(jobId)}`,
     intelligenceQuery: `${apiBaseUrl}/api/intelligence/query`,
     alertsActive: `${apiBaseUrl}/api/alerts/active`,
     alertsHistory: `${apiBaseUrl}/api/alerts/history`,

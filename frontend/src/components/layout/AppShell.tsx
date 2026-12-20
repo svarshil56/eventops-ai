@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { CommandPalette } from "@/components/ui/CommandPalette";
+import { ActivityIndicator } from "@/components/layout/ActivityIndicator";
 import {
   IconActivity,
   IconBell,
@@ -166,6 +167,7 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
             </div>
           </div>
           <div className="flex items-center gap-2.5">
+            <ActivityIndicator />
             <CommandPalette />
             {actions}
           </div>

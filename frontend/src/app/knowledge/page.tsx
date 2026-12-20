@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { DropZone } from "@/components/knowledge/DropZone";
 import { EventFilter } from "@/components/chat/EventFilter";
 import { SourceCitation } from "@/components/chat/SourceCitation";
 import { searchDocuments } from "@/services/rag";
@@ -57,6 +58,7 @@ export default function KnowledgePage() {
         </aside>
 
         <section className="space-y-4">
+          <DropZone />
           <form onSubmit={handleSearch} className="flex gap-2">
             <input
               type="text"
