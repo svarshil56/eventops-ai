@@ -3,14 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { CommandPalette } from "@/components/ui/CommandPalette";
+import {
+  IconActivity,
+  IconBell,
+  IconBook,
+  IconDatabase,
+  IconOverview,
+  IconSpark,
+} from "@/components/ui/Icons";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview", description: "Operational snapshot" },
-  { href: "/chat", label: "AI Assistant", description: "Unified SQL + RAG" },
-  { href: "/knowledge", label: "Knowledge Base", description: "Semantic doc search" },
-  { href: "/intelligence", label: "Live Intelligence", description: "Aggregate SQL metrics" },
-  { href: "/alerts", label: "Alerts", description: "Capacity monitoring" },
-  { href: "/status", label: "System Status", description: "Service readiness" },
+  { href: "/", label: "Overview", icon: IconOverview },
+  { href: "/chat", label: "AI Assistant", icon: IconSpark },
+  { href: "/knowledge", label: "Knowledge Base", icon: IconBook },
+  { href: "/intelligence", label: "Live Intelligence", icon: IconDatabase },
+  { href: "/alerts", label: "Alerts", icon: IconBell },
+  { href: "/status", label: "System Status", icon: IconActivity },
 ] as const;
 
 interface AppShellProps {
@@ -25,56 +34,64 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[#0b0f17] text-slate-100">
+    <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-800 bg-slate-950/80 md:flex md:flex-col">
-        <div className="border-b border-slate-800 px-5 py-5">
-          <Link href="/" className="text-lg font-semibold tracking-tight text-white">
-            EventOps AI
-          </Link>
-          <p className="mt-0.5 text-xs text-slate-400">Event Intelligence Layer</p>
+      <aside className="hidden w-60 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] md:flex md:flex-col">
+        <div className="flex h-16 items-center gap-2.5 border-b border-[var(--border-subtle)] px-5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-400/25">
+            <IconSpark className="h-3.5 w-3.5" />
+          </div>
+          <div>
+            <Link href="/" className="text-sm font-semibold tracking-tight text-zinc-100">
+              EventOps AI
+            </Link>
+            <div className="text-[10px] tracking-wide text-zinc-500">Intelligence Layer</div>
+          </div>
         </div>
-        <nav aria-label="Main navigation" className="flex-1 space-y-1 p-3">
+
+        <nav aria-label="Main navigation" className="flex-1 space-y-0.5 p-2.5">
           {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`block rounded-lg px-3 py-2.5 text-sm transition ${
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition duration-150 ${
                   active
-                    ? "bg-sky-600/20 font-medium text-sky-300 ring-1 ring-inset ring-sky-500/30"
-                    : "text-slate-300 hover:bg-slate-900 hover:text-white"
+                    ? "bg-white/[0.07] font-medium text-white ring-1 ring-inset ring-white/[0.08]"
+                    : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
                 }`}
               >
-                <div>{item.label}</div>
-                <div className="text-[11px] font-normal text-slate-500">{item.description}</div>
+                <Icon className={`h-4 w-4 ${active ? "text-sky-400" : "text-zinc-500"}`} />
+                <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
-        <div className="border-t border-slate-800 px-5 py-4 text-[11px] text-slate-500">
-          EventOps AI · MVP
+
+        <div className="border-t border-[var(--border-subtle)] px-5 py-3.5 text-[11px] text-zinc-500">
+          Precision Event Operations
         </div>
       </aside>
 
       {/* Mobile Drawer */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-40 flex md:hidden">
-          <div className="w-64 border-r border-slate-800 bg-slate-950 p-4">
+          <div className="w-64 border-r border-[var(--border-strong)] bg-[var(--bg-sidebar)] p-4">
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-semibold text-white">EventOps AI</span>
+              <span className="text-sm font-semibold text-white">EventOps AI</span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
-                aria-label="Close navigation menu"
+                className="rounded px-2 py-1 text-xs text-zinc-400 hover:bg-white/[0.06] hover:text-white"
               >
                 Close
               </button>
             </div>
             <nav aria-label="Mobile navigation" className="space-y-1">
               {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
                 const active =
                   item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (
@@ -82,13 +99,14 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`block rounded-lg px-3 py-2 text-sm ${
+                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm ${
                       active
-                        ? "bg-sky-600/20 font-medium text-sky-300"
-                        : "text-slate-300 hover:bg-slate-900"
+                        ? "bg-white/[0.08] font-medium text-white"
+                        : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
                     }`}
                   >
-                    {item.label}
+                    <Icon className="h-4 w-4" />
+                    <span>{item.label}</span>
                   </Link>
                 );
               })}
@@ -105,24 +123,33 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-[#0b0f17]/95 px-5 py-4 backdrop-blur">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/85 px-6 backdrop-blur-md">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-900 md:hidden"
+              className="rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/[0.05] md:hidden"
               aria-label="Open navigation menu"
             >
               Menu
             </button>
-            <div>
-              <h1 className="text-xl font-semibold tracking-tight text-white">{title}</h1>
-              {subtitle ? <p className="text-xs text-slate-400">{subtitle}</p> : null}
+            <div className="min-w-0">
+              <h1 className="truncate text-[17px] font-semibold tracking-tight text-white">
+                {title}
+              </h1>
+              {subtitle ? (
+                <p className="truncate text-[11px] text-zinc-400">{subtitle}</p>
+              ) : null}
             </div>
           </div>
-          {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+          <div className="flex items-center gap-2.5">
+            <CommandPalette />
+            {actions}
+          </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-6">{children}</main>
+        <main className="animate-fade-in-up mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+          {children}
+        </main>
       </div>
     </div>
   );

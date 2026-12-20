@@ -150,7 +150,24 @@ export function AlertsDashboard() {
                   </span>
                 </div>
                 <p className="mt-2 text-sm text-slate-300">{alert.message}</p>
-                <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-4">
+                <div className="mt-4">
+                  <div className="relative h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        alert.current_utilisation >= alert.threshold
+                          ? "bg-amber-400"
+                          : "bg-sky-400"
+                      }`}
+                      style={{ width: `${Math.min(100, Math.max(0, alert.current_utilisation))}%` }}
+                    />
+                    <div
+                      className="absolute inset-y-0 w-0.5 bg-white/70"
+                      style={{ left: `${Math.min(100, alert.threshold)}%` }}
+                      title={`Threshold: ${alert.threshold}%`}
+                    />
+                  </div>
+                </div>
+                <dl className="tabular-nums mt-4 grid gap-3 text-xs sm:grid-cols-4">
                   <div>
                     <dt className="text-slate-500">Registrations</dt>
                     <dd className="font-mono text-slate-200">

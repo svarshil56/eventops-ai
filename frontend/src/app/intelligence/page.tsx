@@ -102,7 +102,39 @@ export default function IntelligencePage() {
               </ul>
             ) : null}
             {data.metrics.length > 0 ? (
-              <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/70">
+              <div className="space-y-4">
+                {typeof data.metrics[0].registration_count === "number" ? (
+                  <div className="space-y-2.5 rounded-lg border border-white/[0.08] bg-black/25 p-4">
+                    <div className="text-[11px] font-medium text-zinc-400">
+                      Registration Comparison
+                    </div>
+                    {(() => {
+                      const maxVal = Math.max(
+                        1,
+                        ...data.metrics.map((m) => Number(m.registration_count ?? 0)),
+                      );
+                      return data.metrics.map((row, idx) => {
+                        const val = Number(row.registration_count ?? 0);
+                        const pct = Math.min(100, (val / maxVal) * 100);
+                        return (
+                          <div key={idx} className="space-y-1 text-xs">
+                            <div className="flex justify-between text-zinc-300">
+                              <span>{String(row.event_name ?? row.event_id ?? "Event")}</span>
+                              <span className="tabular-nums font-mono text-zinc-200">{val}</span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                              <div
+                                className="h-full rounded-full bg-sky-400 transition-all duration-300"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+                ) : null}
+                <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/70">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-slate-800 text-slate-400">
                     <tr>
@@ -125,6 +157,7 @@ export default function IntelligencePage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             ) : null}
           </div>

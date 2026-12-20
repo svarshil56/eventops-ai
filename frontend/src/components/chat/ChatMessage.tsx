@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { Badge } from "@/components/ui/Badge";
 import type { ChatTurn } from "@/types/rag";
 import { AnswerCitation } from "./AnswerCitation";
 import { SourceCitation } from "./SourceCitation";
@@ -6,58 +10,80 @@ interface ChatMessageProps {
   turn: ChatTurn;
 }
 
-const SOURCE_LABELS: Record<string, string> = {
-  database: "Live Database",
-  document: "Document Evidence",
-  combined: "Live Database + Documents",
-  unsupported: "Unsupported Question",
+const SOURCE_LABELS: Record<string, { label: string; tone: "info" | "success" | "neutral" }> = {
+  database: { label: "Live Database", tone: "success" },
+  document: { label: "Document Evidence", tone: "info" },
+  combined: { label: "Combined Sources", tone: "info" },
+  unsupported: { label: "Unsupported", tone: "neutral" },
 };
 
 export function ChatMessage({ turn }: ChatMessageProps) {
+  const [copied, setCopied] = useState(false);
   const isUser = turn.role === "user";
   const isConflict = turn.status === "CONFLICTING_EVIDENCE" || turn.conflictDetected;
   const isAbstained = turn.status === "INSUFFICIENT_EVIDENCE";
 
-  const label = isUser
-    ? "You"
-    : turn.error
-      ? "Error"
-      : isConflict
-        ? "Conflicting Sources Detected"
-        : isAbstained
-          ? "Insufficient Evidence"
-          : turn.sourceType
-            ? (SOURCE_LABELS[turn.sourceType] ?? "Assistant")
-            : turn.answerCitations
-              ? "Grounded Answer"
-              : "Retrieval Results";
+  const badgeMeta = turn.error
+    ? { label: "Error", tone: "danger" as const }
+    : isConflict
+      ? { label: "Conflicting Sources", tone: "warning" as const }
+      : isAbstained
+        ? { label: "Insufficient Evidence", tone: "neutral" as const }
+        : turn.sourceType
+          ? (SOURCE_LABELS[turn.sourceType] ?? { label: "Assistant", tone: "neutral" as const })
+          : { label: "Assistant", tone: "neutral" as const };
 
-  const toneClass = isUser
-    ? "border-sky-700/60 bg-sky-950/50 text-sky-50"
-    : turn.error
-      ? "border-rose-800/70 bg-rose-950/40 text-rose-200"
-      : isConflict
-        ? "border-amber-700/70 bg-amber-950/30 text-amber-100"
-        : isAbstained
-          ? "border-slate-700 bg-slate-900/80 text-slate-300"
-          : "border-slate-800 bg-slate-900/70 text-slate-200";
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(turn.error ?? turn.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard API unavailable in restricted contexts.
+    }
+  }
 
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
-      <div className={`w-full max-w-3xl rounded-xl border p-4 text-sm ${toneClass}`}>
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          <span>{label}</span>
-          {turn.dataRetrievedAt ? (
-            <span className="font-mono text-[10px] font-normal text-emerald-400">
-              Retrieved: {turn.dataRetrievedAt}
-            </span>
-          ) : null}
+    <div className={`animate-fade-in-up flex ${isUser ? "justify-end" : "justify-start"}`}>
+      <div
+        className={`w-full max-w-3xl rounded-[var(--radius-card)] border p-4 text-[13.5px] leading-relaxed ${
+          isUser
+            ? "border-sky-400/20 bg-sky-500/10 text-zinc-100"
+            : turn.error
+              ? "border-rose-400/25 bg-rose-500/10 text-rose-200"
+              : "border-white/[0.08] bg-[var(--bg-surface)] text-zinc-200"
+        }`}
+      >
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          {isUser ? (
+            <span className="text-[11px] font-medium text-sky-300">You</span>
+          ) : (
+            <Badge tone={badgeMeta.tone}>{badgeMeta.label}</Badge>
+          )}
+          <div className="flex items-center gap-3">
+            {turn.dataRetrievedAt ? (
+              <span className="tabular-nums font-mono text-[10px] text-emerald-400">
+                {turn.dataRetrievedAt}
+              </span>
+            ) : null}
+            {!isUser ? (
+              <button
+                type="button"
+                onClick={() => void handleCopy()}
+                className="text-[11px] text-zinc-500 transition hover:text-zinc-200"
+              >
+                {copied ? "Copied" : "Copy"}
+              </button>
+            ) : null}
+          </div>
         </div>
-        <p className="leading-relaxed">{turn.error ?? turn.content}</p>
+
+        <p className="whitespace-pre-wrap">{turn.error ?? turn.content}</p>
+
         {turn.metrics && turn.metrics.length > 0 ? (
-          <div className="mt-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/70">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-white/[0.08] bg-black/30">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 text-slate-400">
+              <thead className="border-b border-white/[0.08] text-zinc-400">
                 <tr>
                   {Object.keys(turn.metrics[0]).map((col) => (
                     <th key={col} className="px-3 py-2 font-medium">
@@ -66,9 +92,9 @@ export function ChatMessage({ turn }: ChatMessageProps) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70 text-slate-200">
+              <tbody className="tabular-nums divide-y divide-white/[0.05] text-zinc-200">
                 {turn.metrics.map((row, i) => (
-                  <tr key={i}>
+                  <tr key={i} className="hover:bg-white/[0.02]">
                     {Object.keys(turn.metrics![0]).map((col) => (
                       <td key={col} className="px-3 py-2 font-mono">
                         {String(row[col] ?? "—")}
@@ -80,13 +106,15 @@ export function ChatMessage({ turn }: ChatMessageProps) {
             </table>
           </div>
         ) : null}
+
         {turn.warnings && turn.warnings.length > 0 ? (
-          <ul className="mt-3 space-y-1 text-xs text-amber-300">
+          <ul className="mt-3 space-y-1 text-xs text-amber-300/90">
             {turn.warnings.map((warning) => (
-              <li key={warning}>⚠ {warning}</li>
+              <li key={warning}>Note: {warning}</li>
             ))}
           </ul>
         ) : null}
+
         {turn.answerCitations && turn.answerCitations.length > 0 ? (
           <div className="mt-3 space-y-2">
             {turn.answerCitations.map((citation) => (
@@ -94,6 +122,7 @@ export function ChatMessage({ turn }: ChatMessageProps) {
             ))}
           </div>
         ) : null}
+
         {turn.citations && turn.citations.length > 0 ? (
           <div className="mt-3 space-y-2">
             {turn.citations.map((citation) => (
