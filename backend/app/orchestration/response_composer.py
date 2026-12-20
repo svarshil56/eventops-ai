@@ -120,6 +120,7 @@ def compose_assistant_response(
                         "page_end": c.page_end,
                         "event_id": c.event_id,
                         "source_reference": c.source_reference,
+                        "excerpt": c.excerpt,
                     }
                     for c in rag_answer.citations
                 ],

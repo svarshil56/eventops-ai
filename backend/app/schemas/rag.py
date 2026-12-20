@@ -109,6 +109,7 @@ class CitationSchema(BaseModel):
     page_end: int | None = None
     event_id: str | None = None
     source_reference: str
+    excerpt: str | None = None
 
 
 class RagAskResponse(BaseModel):

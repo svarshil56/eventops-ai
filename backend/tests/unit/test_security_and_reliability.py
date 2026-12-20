@@ -52,6 +52,7 @@ def test_ingest_rejects_wrong_admin_api_key() -> None:
 
 def test_search_rejects_oversized_query_and_event_id() -> None:
     app = create_app()
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None)
     client = TestClient(app)
 
     assert client.post("/api/rag/search", json={"query": "x" * 2001}).status_code == 422

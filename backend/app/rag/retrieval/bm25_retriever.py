@@ -25,6 +25,23 @@ def tokenize(text: str) -> list[str]:
     return _TOKEN_RE.findall(text.lower())
 
 
+def _metadata_aliases(rec: dict[str, Any]) -> list[str]:
+    """Extract normalized tokens and dot/space-collapsed aliases from event/doc names."""
+    aliases: list[str] = []
+    for field in ("event_name", "document_name"):
+        raw = str(rec.get(field) or "").strip()
+        if not raw:
+            continue
+        cleaned = re.sub(r"\.[a-z0-9]+$", "", raw.lower())
+        parts = _TOKEN_RE.findall(cleaned)
+        aliases.extend(parts)
+        # Collapsed alias lets "iprompt" match "i.Prompt" and "robosoccer" match "Robo Soccer".
+        collapsed = "".join(p for p in parts if not p.isdigit())
+        if len(collapsed) >= 3:
+            aliases.append(collapsed)
+    return aliases
+
+
 class BM25Retriever:
     """In-memory Okapi BM25 index rebuildable from `LocalChunkStore` records."""
 
@@ -49,9 +66,12 @@ class BM25Retriever:
 
         for rec in self._records:
             tokens = tokenize(str(rec.get("text", "")))
-            tf = Counter(tokens)
+            meta_tokens = _metadata_aliases(rec)
+            # Include event/document metadata aliases (weighted 2x) so naming an event hits it.
+            combined = tokens + meta_tokens + meta_tokens
+            tf = Counter(combined)
             self._term_freqs.append(tf)
-            self._doc_lengths.append(len(tokens))
+            self._doc_lengths.append(len(combined))
             for term in tf:
                 self._doc_freqs[term] += 1
 

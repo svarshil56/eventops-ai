@@ -37,18 +37,48 @@ class Settings(BaseSettings):
     db_statement_timeout_ms: int = Field(default=5000, ge=500, le=30000)
     db_max_rows: int = Field(default=100, ge=1, le=500)
 
-    # Pinecone (Phase 2+)
+    # Vector Store Provider Selection (Qdrant default; Pinecone kept for backwards compatibility)
+    vector_store_provider: Literal["qdrant", "pinecone"] = "qdrant"
+
+    # Qdrant (Primary Vector Database)
+    qdrant_url: str | None = None
+    qdrant_api_key: SecretStr | None = None
+    qdrant_collection_name: str = "ifest_rulebooks"
+    qdrant_namespace: str = "eventops-dev"
+
+    # Pinecone (Optional Legacy Adapter)
     pinecone_api_key: SecretStr | None = None
     pinecone_index_name: str | None = None
     pinecone_namespace: str = "eventops-dev"
 
-    # Embedding Model (Phase 2+)
-    embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
+    @property
+    def active_vector_namespace(self) -> str:
+        """Return the active namespace for the selected vector store provider."""
+        if self.vector_store_provider == "qdrant":
+            return self.qdrant_namespace
+        return self.pinecone_namespace
+
+    @property
+    def vector_store_configured(self) -> bool:
+        """Return True when the active vector store provider has required credentials."""
+        if self.vector_store_provider == "qdrant":
+            return bool(self.qdrant_url and self.qdrant_collection_name)
+        return bool(
+            self.pinecone_api_key
+            and self.pinecone_api_key.get_secret_value()
+            and self.pinecone_index_name
+        )
+
+    # Embedding Model (Gemini default; Sentence Transformers optional fallback)
+    embedding_provider: Literal["gemini", "sentence_transformers"] = "gemini"
+    gemini_api_key: SecretStr | None = None
+    embedding_model_name: str = "gemini-embedding-001"
+    embedding_dimension: int = Field(default=3072, ge=1, le=4096)
     embedding_normalize: bool = True
 
-    # LLM (Phase 4+)
+    # LLM (Gemini default when GEMINI_API_KEY is set; Hugging Face optional)
     hf_token: SecretStr | None = None
-    llm_model_name: str = "mistralai/Mistral-7B-Instruct-v0.3"
+    llm_model_name: str = "gemini-3.5-flash-lite"
     llm_temperature: float = Field(default=0.1, ge=0.0, le=2.0)
     llm_max_output_tokens: int = Field(default=512, ge=32, le=4096)
     llm_timeout_seconds: float = Field(default=30.0, gt=0.0, le=120.0)
@@ -80,6 +110,24 @@ class Settings(BaseSettings):
     alert_hysteresis_pct: float = Field(default=2.0, ge=0.0, le=20.0)
     alert_admin_api_key: SecretStr | None = None
 
+    # Clerk Authentication
+    clerk_auth_enabled: bool = False
+    clerk_jwks_url: str | None = None
+    clerk_issuer: str | None = None
+    clerk_authorized_parties: str = ""
+
+    @property
+    def clerk_authorized_party_list(self) -> list[str]:
+        """Parse comma-separated Clerk authorized parties (azp)."""
+        return [p.strip() for p in self.clerk_authorized_parties.split(",") if p.strip()]
+
+    @property
+    def is_clerk_enforced(self) -> bool:
+        """Return True when Clerk JWT verification should be enforced on protected routes."""
+        if self.demo_mode or self.app_env == "demo":
+            return False
+        return bool(self.clerk_auth_enabled or self.clerk_jwks_url)
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Parse comma-separated CORS origins into a clean list."""
@@ -94,9 +142,15 @@ class Settings(BaseSettings):
             "app_debug": self.app_debug,
             "database_configured": self.database_url is not None
             and bool(self.database_url.get_secret_value()),
+            "vector_store_provider": self.vector_store_provider,
+            "qdrant_configured": bool(self.qdrant_url and self.qdrant_collection_name),
             "pinecone_configured": self.pinecone_api_key is not None
             and bool(self.pinecone_api_key.get_secret_value()),
-            "llm_configured": self.hf_token is not None and bool(self.hf_token.get_secret_value()),
+            "llm_configured": bool(
+                (self.gemini_api_key and self.gemini_api_key.get_secret_value())
+                or (self.hf_token and self.hf_token.get_secret_value())
+            ),
+            "clerk_auth_enforced": self.is_clerk_enforced,
             "registration_warning_threshold": self.registration_warning_threshold,
         }
 

@@ -18,6 +18,7 @@ class Citation:
     page_end: int | None
     event_id: str | None
     source_reference: str
+    excerpt: str | None = None
 
 
 @dataclass(frozen=True)
@@ -55,6 +56,10 @@ def validate_citations(
         if cid in seen_valid:
             continue
         seen_valid.add(cid)
+        excerpt_raw = (chunk.text or "").strip().replace("\r\n", "\n")
+        excerpt = (
+            excerpt_raw[:420].rstrip() + "…" if len(excerpt_raw) > 420 else excerpt_raw
+        ) or None
         valid_citations.append(
             Citation(
                 document_id=chunk.document_id,
@@ -64,6 +69,7 @@ def validate_citations(
                 page_end=chunk.page_end if chunk.page_end > 0 else None,
                 event_id=chunk.event_id,
                 source_reference=chunk.source_reference,
+                excerpt=excerpt,
             )
         )
 
