@@ -69,7 +69,7 @@ _DB_KEYWORDS = (
 )
 
 _EVENT_EXTRACT_RE = re.compile(
-    r"\b(?:for|of|in)\s+([A-Z][A-Za-z0-9\-]*(?:\s+[A-Z0-9][A-Za-z0-9\-]*)?)"
+    r"\b(?:for|of|in|does)\s+([A-Z][A-Za-z0-9\-]*(?:\s+[A-Z0-9][A-Za-z0-9\-]*)?)"
 )
 
 

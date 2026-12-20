@@ -14,7 +14,16 @@ from app.rag.vector_store.base import VectorStoreError
 
 
 def build_orchestrator(settings: Settings) -> EventOpsOrchestrator:
-    """Assemble EventOpsOrchestrator reusing existing service builders without crashing."""
+    """Assemble EventOpsOrchestrator reusing existing service builders without crashing.
+
+    Uses isolated DemoEnvironment ONLY when `DEMO_MODE=true` is explicitly set.
+    Never silently falls back to demo data when production services fail.
+    """
+    if settings.demo_mode:
+        from app.demo.environment import get_demo_environment
+
+        return get_demo_environment().orchestrator
+
     sql_tools = None
     sql_error = None
     try:
@@ -45,6 +54,42 @@ def build_orchestrator(settings: Settings) -> EventOpsOrchestrator:
 
 def build_system_status(settings: Settings) -> SystemStatusResponse:
     """Report honest readiness without claiming unconfigured services are operational."""
+    if settings.demo_mode:
+        return SystemStatusResponse(
+            services=[
+                ServiceStatusItem(
+                    name="Backend API",
+                    configured=True,
+                    operational=True,
+                    detail="DEMO ENVIRONMENT",
+                ),
+                ServiceStatusItem(
+                    name="Neon PostgreSQL",
+                    configured=False,
+                    operational=False,
+                    detail="Simulated (Demo JSON)",
+                ),
+                ServiceStatusItem(
+                    name="Pinecone Vector DB",
+                    configured=False,
+                    operational=False,
+                    detail="Simulated (In-Memory)",
+                ),
+                ServiceStatusItem(
+                    name="LLM Provider",
+                    configured=False,
+                    operational=False,
+                    detail="Deterministic Demo Provider",
+                ),
+                ServiceStatusItem(
+                    name="Monitoring Worker",
+                    configured=True,
+                    operational=True,
+                    detail="Demo alerts evaluated",
+                ),
+            ]
+        )
+
     db_configured = bool(settings.database_url and settings.database_url.get_secret_value())
     pinecone_configured = bool(
         settings.pinecone_api_key

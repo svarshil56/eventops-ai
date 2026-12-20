@@ -42,7 +42,25 @@ def _to_schema(alert: AlertRecord) -> AlertSchema:
     )
 
 
+def _active_repo(settings: SettingsDep):
+    if settings.demo_mode:
+        from app.demo.environment import get_demo_environment
+
+        return get_demo_environment().alert_repository
+    return get_alert_repository()
+
+
+def _active_engine(settings: SettingsDep):
+    if settings.demo_mode:
+        from app.demo.environment import get_demo_environment
+
+        return get_demo_environment().alert_engine
+    return build_alert_engine(settings)
+
+
 def _db_configured(settings: SettingsDep) -> bool:
+    if settings.demo_mode:
+        return True
     return bool(settings.database_url and settings.database_url.get_secret_value())
 
 
@@ -70,13 +88,13 @@ def _verify_admin_access(settings: SettingsDep, x_admin_api_key: str | None) -> 
 
 @router.get("/health", response_model=AlertsHealthResponse, summary="Alert subsystem health")
 def alerts_health(settings: SettingsDep) -> AlertsHealthResponse:
-    repo = get_alert_repository()
+    repo = _active_repo(settings)
     scheduler = get_monitoring_scheduler()
-    engine = build_alert_engine(settings)
+    engine = _active_engine(settings)
     last = engine.last_summary
     db_ok = _db_configured(settings)
     return AlertsHealthResponse(
-        status="ok" if db_ok else "database_unavailable",
+        status="demo_mode" if settings.demo_mode else ("ok" if db_ok else "database_unavailable"),
         database_configured=db_ok,
         warning_threshold=settings.registration_warning_threshold,
         monitor_interval_minutes=settings.alert_monitor_interval_minutes,
@@ -91,8 +109,10 @@ def alerts_health(settings: SettingsDep) -> AlertsHealthResponse:
 def list_alerts(settings: SettingsDep) -> AlertListResponse:
     db_ok = _db_configured(settings)
     return AlertListResponse(
-        alerts=[_to_schema(a) for a in get_alert_repository().list_all()],
-        monitoring_status="ready" if db_ok else "database_unavailable",
+        alerts=[_to_schema(a) for a in _active_repo(settings).list_all()],
+        monitoring_status="demo_mode"
+        if settings.demo_mode
+        else ("ready" if db_ok else "database_unavailable"),
         database_configured=db_ok,
     )
 
@@ -101,8 +121,10 @@ def list_alerts(settings: SettingsDep) -> AlertListResponse:
 def list_active_alerts(settings: SettingsDep) -> AlertListResponse:
     db_ok = _db_configured(settings)
     return AlertListResponse(
-        alerts=[_to_schema(a) for a in get_alert_repository().list_active()],
-        monitoring_status="ready" if db_ok else "database_unavailable",
+        alerts=[_to_schema(a) for a in _active_repo(settings).list_active()],
+        monitoring_status="demo_mode"
+        if settings.demo_mode
+        else ("ready" if db_ok else "database_unavailable"),
         database_configured=db_ok,
     )
 
@@ -111,15 +133,17 @@ def list_active_alerts(settings: SettingsDep) -> AlertListResponse:
 def list_alert_history(settings: SettingsDep) -> AlertListResponse:
     db_ok = _db_configured(settings)
     return AlertListResponse(
-        alerts=[_to_schema(a) for a in get_alert_repository().list_history()],
-        monitoring_status="ready" if db_ok else "database_unavailable",
+        alerts=[_to_schema(a) for a in _active_repo(settings).list_history()],
+        monitoring_status="demo_mode"
+        if settings.demo_mode
+        else ("ready" if db_ok else "database_unavailable"),
         database_configured=db_ok,
     )
 
 
 @router.patch("/{alert_id}/acknowledge", response_model=AlertSchema, summary="Acknowledge alert")
-def acknowledge_alert(alert_id: str) -> AlertSchema:
-    repo = get_alert_repository()
+def acknowledge_alert(alert_id: str, settings: SettingsDep) -> AlertSchema:
+    repo = _active_repo(settings)
     try:
         updated = repo.update_status(alert_id, AlertStatus.ACKNOWLEDGED)
     except AlertNotFoundError as exc:
@@ -130,8 +154,8 @@ def acknowledge_alert(alert_id: str) -> AlertSchema:
 
 
 @router.patch("/{alert_id}/resolve", response_model=AlertSchema, summary="Resolve alert")
-def resolve_alert(alert_id: str) -> AlertSchema:
-    repo = get_alert_repository()
+def resolve_alert(alert_id: str, settings: SettingsDep) -> AlertSchema:
+    repo = _active_repo(settings)
     try:
         updated = repo.update_status(alert_id, AlertStatus.RESOLVED)
     except AlertNotFoundError as exc:
@@ -151,7 +175,7 @@ def manual_evaluate_alerts(
     x_admin_api_key: str | None = Header(default=None),
 ) -> EvaluationSummarySchema:
     _verify_admin_access(settings, x_admin_api_key)
-    summary = build_alert_engine(settings).run_evaluation()
+    summary = _active_engine(settings).run_evaluation()
     return EvaluationSummarySchema(
         status=summary.status,
         events_evaluated=summary.events_evaluated,

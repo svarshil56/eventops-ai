@@ -38,6 +38,7 @@ pnpm-debug.log*
 next-env.d.ts
 
 # Data & Local Artifacts
+data/demo/.state/
 data/documents/**
 !data/documents/**/
 !data/documents/**/.gitkeep

@@ -1,0 +1,55 @@
+{
+  "demo_notice": "SYNTHETIC DEMO DATA — NOT LIVE PRODUCTION DATABASE",
+  "events": [
+    {
+      "event_id": "demo-synapse",
+      "event_name": "SYNAPSE",
+      "registration_count": 870,
+      "capacity": 1000,
+      "event_date": "2026-03-15",
+      "start_time": "09:30",
+      "end_time": "17:00",
+      "venue": "Main Auditorium (Demo)"
+    },
+    {
+      "event_id": "demo-codefest",
+      "event_name": "CODEFEST",
+      "registration_count": 425,
+      "capacity": 500,
+      "event_date": "2026-03-15",
+      "start_time": "10:00",
+      "end_time": "18:00",
+      "venue": "Innovation Lab (Demo)"
+    },
+    {
+      "event_id": "demo-robowars",
+      "event_name": "ROBOWARS",
+      "registration_count": 180,
+      "capacity": 400,
+      "event_date": "2026-03-16",
+      "start_time": "11:00",
+      "end_time": "16:30",
+      "venue": "Sports Arena (Demo)"
+    },
+    {
+      "event_id": "demo-workshop",
+      "event_name": "DESIGN WORKSHOP",
+      "registration_count": 60,
+      "capacity": null,
+      "event_date": "2026-03-16",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "venue": "Seminar Hall B (Demo)"
+    },
+    {
+      "event_id": "demo-invalid",
+      "event_name": "OPEN MIC",
+      "registration_count": null,
+      "capacity": 0,
+      "event_date": "2026-03-17",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "venue": "Amphitheatre (Demo)"
+    }
+  ]
+}
