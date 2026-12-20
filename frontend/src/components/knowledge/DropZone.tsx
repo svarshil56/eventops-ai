@@ -42,8 +42,8 @@ export function DropZone() {
       }}
       className={`cursor-pointer rounded-[var(--radius-card)] border border-dashed px-6 py-8 text-center transition duration-150 ${
         dragging
-          ? "border-[#c84b31] bg-[#c84b31]/[0.06] ring-2 ring-[#c84b31]/15"
-          : "border-[var(--border-strong)] bg-white hover:border-[#171614]/40 hover:bg-[#fdfcf9]"
+          ? "border-[#d48374] bg-[#d48374]/[0.06] ring-2 ring-[#d48374]/15"
+          : "border-[var(--border-strong)] bg-[#1a1423] hover:border-[#f4eff8]/40 hover:bg-[#221a2d]"
       }`}
     >
       <input
@@ -59,10 +59,10 @@ export function DropZone() {
           }
         }}
       />
-      <p className="text-sm font-medium text-[#171614]">
+      <p className="text-sm font-medium text-[#f4eff8]">
         {dragging ? "Release to upload documents" : "Drop event documents here, or click to browse"}
       </p>
-      <p className="mt-1 text-xs text-[#8e8a82]">
+      <p className="mt-1 text-xs text-[#827592]">
         Supports PDF, TXT, and Markdown (up to 25 MB each). Uploads continue in the background as
         you navigate.
       </p>

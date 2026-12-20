@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger";
 
 const TONES: Record<BadgeTone, string> = {
-  neutral: "border-black/10 bg-black/[0.04] text-[#5e5b55]",
-  info: "border-[#c84b31]/25 bg-[#c84b31]/10 text-[#a53821]",
-  success: "border-[#2d6a4f]/25 bg-[#2d6a4f]/10 text-[#1f513b]",
-  warning: "border-[#b45309]/25 bg-[#b45309]/10 text-[#92400e]",
-  danger: "border-[#9b2226]/25 bg-[#9b2226]/10 text-[#7f1d1d]",
+  neutral: "border-white/10 bg-white/[0.06] text-[#c8bdd4]",
+  info: "border-[#d48374]/35 bg-[#d48374]/15 text-[#efb1a5]",
+  success: "border-[#6ec4a7]/35 bg-[#6ec4a7]/15 text-[#98dec6]",
+  warning: "border-[#e5b567]/35 bg-[#e5b567]/15 text-[#f2ce8d]",
+  danger: "border-[#e26d7a]/35 bg-[#e26d7a]/15 text-[#f2a0a9]",
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {

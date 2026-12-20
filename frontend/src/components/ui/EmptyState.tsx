@@ -10,9 +10,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white px-6 py-12 text-center">
-      <h3 className="text-sm font-medium text-[#171614]">{title}</h3>
-      <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#5e5b55]">
+    <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1a1423] px-6 py-12 text-center">
+      <h3 className="text-sm font-medium text-[#f4eff8]">{title}</h3>
+      <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#b8adc5]">
         {description}
       </p>
       {action ? <div className="mt-5 flex justify-center">{action}</div> : null}

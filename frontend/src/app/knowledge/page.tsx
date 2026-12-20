@@ -44,15 +44,15 @@ export default function KnowledgePage() {
       subtitle="Upload rulebooks via drag-and-drop and search indexed chunks"
     >
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <aside className="space-y-4 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-4 lg:self-start">
+        <aside className="space-y-4 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1a1423] p-4 lg:self-start">
           <EventFilter
             eventId={eventId}
             documentType={documentType}
             onEventIdChange={setEventId}
             onDocumentTypeChange={setDocumentType}
           />
-          <p className="border-t border-[var(--border-subtle)] pt-3 text-[11px] leading-relaxed text-[#8e8a82]">
-            Full document listing (<code className="text-[#5e5b55]">GET /api/rag/documents</code>)
+          <p className="border-t border-[var(--border-subtle)] pt-3 text-[11px] leading-relaxed text-[#827592]">
+            Full document listing (<code className="text-[#b8adc5]">GET /api/rag/documents</code>)
             is not yet exposed by the backend. Use semantic search to inspect indexed chunks.
           </p>
         </aside>
@@ -65,27 +65,27 @@ export default function KnowledgePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search rulebooks, team size, campus entry, check-in documents…"
-              className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-white px-4 py-2.5 text-sm text-[#171614] placeholder:text-[#8e8a82] focus:border-[#c84b31] focus:outline-none"
+              className="flex-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#1a1423] px-4 py-2.5 text-sm text-[#f4eff8] placeholder:text-[#827592] focus:border-[#d48374] focus:outline-none"
             />
             <button
               type="submit"
               disabled={loading || !query.trim()}
-              className="rounded-[var(--radius-control)] bg-[#171614] px-4 py-2.5 text-sm font-medium text-[#f6f4ef] transition hover:bg-[#c84b31] disabled:opacity-50"
+              className="rounded-[var(--radius-control)] bg-[#f4eff8] px-4 py-2.5 text-sm font-medium text-[#0f0b14] transition hover:bg-[#d48374] disabled:opacity-50"
             >
               {loading ? "Searching…" : "Search"}
             </button>
           </form>
 
           {error ? (
-            <div className="rounded-[var(--radius-card)] border border-[#9b2226]/25 bg-[#9b2226]/5 p-4 text-sm text-[#9b2226]">
+            <div className="rounded-[var(--radius-card)] border border-[#e26d7a]/25 bg-[#e26d7a]/5 p-4 text-sm text-[#e26d7a]">
               {error}
             </div>
           ) : results === null ? (
-            <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-6 text-sm text-[#5e5b55]">
+            <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1a1423] p-6 text-sm text-[#b8adc5]">
               Enter a search phrase to inspect matching document chunks and similarity scores.
             </div>
           ) : results.length === 0 ? (
-            <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-6 text-sm text-[#5e5b55]">
+            <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1a1423] p-6 text-sm text-[#b8adc5]">
               No matching document chunks found for this query and filter selection.
             </div>
           ) : (
