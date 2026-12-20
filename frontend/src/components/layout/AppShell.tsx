@@ -32,21 +32,34 @@ interface AppShellProps {
 export function AppShell({ title, subtitle, actions, children }: AppShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
     <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] md:flex md:flex-col">
-        <div className="flex h-16 items-center gap-2.5 border-b border-[var(--border-subtle)] px-5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-400/25">
-            <IconSpark className="h-3.5 w-3.5" />
-          </div>
-          <div>
-            <Link href="/" className="text-sm font-semibold tracking-tight text-zinc-100">
-              EventOps AI
-            </Link>
-            <div className="text-[10px] tracking-wide text-zinc-500">Intelligence Layer</div>
-          </div>
+      {/* Desktop Collapsible Sidebar */}
+      <aside
+        className={`hidden shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] transition-[width] duration-200 md:flex md:flex-col ${
+          collapsed ? "w-16" : "w-60"
+        }`}
+      >
+        <div
+          className={`flex h-16 items-center border-b border-[var(--border-subtle)] ${
+            collapsed ? "justify-center px-2" : "justify-between px-4"
+          }`}
+        >
+          <Link href="/" className="flex items-center gap-2.5" title="EventOps AI">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-400/25">
+              <IconSpark className="h-3.5 w-3.5" />
+            </div>
+            {!collapsed ? (
+              <div className="leading-tight">
+                <div className="text-sm font-semibold tracking-tight text-zinc-100">
+                  EventOps AI
+                </div>
+                <div className="text-[10px] tracking-wide text-zinc-500">Intelligence Layer</div>
+              </div>
+            ) : null}
+          </Link>
         </div>
 
         <nav aria-label="Main navigation" className="flex-1 space-y-0.5 p-2.5">
@@ -57,21 +70,31 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition duration-150 ${
+                title={collapsed ? item.label : undefined}
+                className={`flex items-center rounded-lg py-2 text-[13px] transition duration-150 ${
+                  collapsed ? "justify-center px-2" : "gap-2.5 px-3"
+                } ${
                   active
                     ? "bg-white/[0.07] font-medium text-white ring-1 ring-inset ring-white/[0.08]"
                     : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
                 }`}
               >
                 <Icon className={`h-4 w-4 ${active ? "text-sky-400" : "text-zinc-500"}`} />
-                <span>{item.label}</span>
+                {!collapsed ? <span className="truncate">{item.label}</span> : null}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-[var(--border-subtle)] px-5 py-3.5 text-[11px] text-zinc-500">
-          Precision Event Operations
+        <div className="border-t border-[var(--border-subtle)] p-2.5">
+          <button
+            type="button"
+            onClick={() => setCollapsed((prev) => !prev)}
+            className="flex w-full items-center justify-center rounded-lg px-2 py-1.5 text-[11px] text-zinc-500 transition hover:bg-white/[0.04] hover:text-zinc-200"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? "»" : "Collapse sidebar"}
+          </button>
         </div>
       </aside>
 
@@ -134,7 +157,7 @@ export function AppShell({ title, subtitle, actions, children }: AppShellProps) 
               Menu
             </button>
             <div className="min-w-0">
-              <h1 className="truncate text-[17px] font-semibold tracking-tight text-white">
+              <h1 className="truncate text-[16px] font-semibold tracking-tight text-white">
                 {title}
               </h1>
               {subtitle ? (

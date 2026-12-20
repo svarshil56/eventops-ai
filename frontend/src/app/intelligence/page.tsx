@@ -17,6 +17,33 @@ export default function IntelligencePage() {
   const [data, setData] = useState<IntelligenceQueryResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sortCol, setSortCol] = useState<string | null>(null);
+  const [sortAsc, setSortAsc] = useState(false);
+
+  function toggleSort(col: string) {
+    if (sortCol === col) {
+      setSortAsc((prev) => !prev);
+    } else {
+      setSortCol(col);
+      setSortAsc(false);
+    }
+  }
+
+  const sortedMetrics = (() => {
+    if (!data?.metrics.length) return [];
+    if (!sortCol) return data.metrics;
+    return [...data.metrics].sort((a, b) => {
+      const va = a[sortCol];
+      const vb = b[sortCol];
+      const na = Number(va);
+      const nb = Number(vb);
+      const cmp =
+        !Number.isNaN(na) && !Number.isNaN(nb)
+          ? na - nb
+          : String(va ?? "").localeCompare(String(vb ?? ""));
+      return sortAsc ? cmp : -cmp;
+    });
+  })();
 
   async function runQuery(q: string) {
     const trimmed = q.trim();
@@ -140,14 +167,23 @@ export default function IntelligencePage() {
                     <tr>
                       {Object.keys(data.metrics[0]).map((col) => (
                         <th key={col} className="px-3 py-2 font-medium">
-                          {col}
+                          <button
+                            type="button"
+                            onClick={() => toggleSort(col)}
+                            className="inline-flex items-center gap-1 hover:text-white"
+                          >
+                            {col}
+                            {sortCol === col ? (
+                              <span className="text-sky-400">{sortAsc ? "↑" : "↓"}</span>
+                            ) : null}
+                          </button>
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70 text-slate-200">
-                    {data.metrics.map((row, i) => (
-                      <tr key={i}>
+                  <tbody className="tabular-nums divide-y divide-slate-800/70 text-slate-200">
+                    {sortedMetrics.map((row, i) => (
+                      <tr key={i} className="transition hover:bg-white/[0.02]">
                         {Object.keys(data.metrics[0]).map((col) => (
                           <td key={col} className="px-3 py-2 font-mono">
                             {String(row[col] ?? "—")}

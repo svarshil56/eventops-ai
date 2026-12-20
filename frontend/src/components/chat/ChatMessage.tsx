@@ -8,6 +8,7 @@ import { SourceCitation } from "./SourceCitation";
 
 interface ChatMessageProps {
   turn: ChatTurn;
+  onRetry?: () => void;
 }
 
 const SOURCE_LABELS: Record<string, { label: string; tone: "info" | "success" | "neutral" }> = {
@@ -17,7 +18,7 @@ const SOURCE_LABELS: Record<string, { label: string; tone: "info" | "success" | 
   unsupported: { label: "Unsupported", tone: "neutral" },
 };
 
-export function ChatMessage({ turn }: ChatMessageProps) {
+export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
   const [copied, setCopied] = useState(false);
   const isUser = turn.role === "user";
   const isConflict = turn.status === "CONFLICTING_EVIDENCE" || turn.conflictDetected;
@@ -67,13 +68,24 @@ export function ChatMessage({ turn }: ChatMessageProps) {
               </span>
             ) : null}
             {!isUser ? (
-              <button
-                type="button"
-                onClick={() => void handleCopy()}
-                className="text-[11px] text-zinc-500 transition hover:text-zinc-200"
-              >
-                {copied ? "Copied" : "Copy"}
-              </button>
+              <div className="flex items-center gap-2.5">
+                {turn.error && onRetry ? (
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    className="text-[11px] font-medium text-sky-400 transition hover:text-sky-300"
+                  >
+                    Retry
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => void handleCopy()}
+                  className="text-[11px] text-zinc-500 transition hover:text-zinc-200"
+                >
+                  {copied ? "Copied" : "Copy"}
+                </button>
+              </div>
             ) : null}
           </div>
         </div>

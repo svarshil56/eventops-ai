@@ -139,7 +139,21 @@ export function ChatContainer() {
                 </div>
               </div>
             ) : (
-              turns.map((turn) => <ChatMessage key={turn.id} turn={turn} />)
+              turns.map((turn, idx) => {
+                const prevUser = turns
+                  .slice(0, idx)
+                  .reverse()
+                  .find((t) => t.role === "user");
+                return (
+                  <ChatMessage
+                    key={turn.id}
+                    turn={turn}
+                    onRetry={
+                      turn.error && prevUser ? () => void handleSearch(prevUser.content) : undefined
+                    }
+                  />
+                );
+              })
             )}
             {loading ? <LoadingIndicator /> : null}
           </div>

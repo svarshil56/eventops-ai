@@ -115,7 +115,14 @@ export function AlertsDashboard() {
         ) : null}
 
         {loading ? (
-          <p className="text-sm text-slate-400">Loading alerts…</p>
+          <div className="space-y-3" aria-label="Loading alerts">
+            {[0, 1].map((i) => (
+              <div
+                key={i}
+                className="h-32 animate-pulse rounded-[var(--radius-card)] border border-white/[0.06] bg-white/[0.03]"
+              />
+            ))}
+          </div>
         ) : error ? (
           <div className="rounded-xl border border-rose-800/70 bg-rose-950/40 p-5 text-sm text-rose-200">
             {error}
