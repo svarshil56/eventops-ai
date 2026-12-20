@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { IconSpark } from "@/components/ui/Icons";
 import type { ChatTurn } from "@/types/rag";
 import { AnswerCitation } from "./AnswerCitation";
 import { SourceCitation } from "./SourceCitation";
@@ -44,71 +45,80 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
     }
   }
 
+  if (isUser) {
+    return (
+      <div className="animate-fade-in-up flex justify-end">
+        <div className="max-w-[82%] rounded-2xl rounded-br-md border border-white/[0.08] bg-[#241b30] px-4 py-2.5 text-[14px] leading-relaxed text-[#f4eff8] shadow-[0_2px_12px_rgba(4,2,8,0.28)]">
+          <p className="whitespace-pre-wrap">{turn.content}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={`animate-fade-in-up flex ${isUser ? "justify-end" : "justify-start"}`}>
-      <div
-        className={`w-full max-w-3xl rounded-[var(--radius-card)] border p-4 text-[13.5px] leading-relaxed ${
-          isUser
-            ? "border-[#171614] bg-[#171614] text-[#f6f4ef]"
-            : turn.error
-              ? "border-[#9b2226]/25 bg-[#9b2226]/5 text-[#9b2226]"
-              : "border-[var(--border-subtle)] bg-[#f6f4ef]/75 text-[#171614]"
-        }`}
-      >
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          {isUser ? (
-            <span className="text-[11px] font-medium text-[#d6d2c9]">You</span>
-          ) : (
+    <div className="animate-fade-in-up flex items-start gap-3.5">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#d48374]/30 bg-[#1a1423] text-[#e09688]">
+        <IconSpark className="h-3.5 w-3.5" />
+      </div>
+
+      <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
             <Badge tone={badgeMeta.tone}>{badgeMeta.label}</Badge>
-          )}
-          <div className="flex items-center gap-3">
             {turn.dataRetrievedAt ? (
-              <span className="tabular-nums font-mono text-[10px] text-[#2d6a4f]">
+              <span className="tabular-nums font-mono text-[10px] text-[#6ec4a7]/90">
                 {turn.dataRetrievedAt}
               </span>
             ) : null}
-            {!isUser ? (
-              <div className="flex items-center gap-2.5">
-                {turn.error && onRetry ? (
-                  <button
-                    type="button"
-                    onClick={onRetry}
-                    className="text-[11px] font-medium text-[#c84b31] hover:underline"
-                  >
-                    Retry
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => void handleCopy()}
-                  className="text-[11px] text-[#8e8a82] transition hover:text-[#171614]"
-                >
-                  {copied ? "Copied" : "Copy"}
-                </button>
-              </div>
+          </div>
+          <div className="flex items-center gap-3">
+            {turn.error && onRetry ? (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="text-[11px] font-medium text-[#d48374] hover:underline"
+              >
+                Retry
+              </button>
             ) : null}
+            <button
+              type="button"
+              onClick={() => void handleCopy()}
+              className="text-[11px] text-[#827592] transition hover:text-[#f4eff8]"
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
           </div>
         </div>
 
-        <p className="whitespace-pre-wrap">{turn.error ?? turn.content}</p>
+        <p
+          className={`whitespace-pre-wrap text-[14.5px] leading-[1.7] ${
+            turn.error ? "text-[#f2a0a9]" : "text-[#ece5f3]"
+          }`}
+        >
+          {turn.error ??
+            (turn.sourceType === "document"
+              ? turn.content.replace(/^Policy information:\s*/i, "")
+              : turn.content)}
+        </p>
 
         {turn.metrics && turn.metrics.length > 0 ? (
-          <div className="mt-3 overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-white">
+          <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[#1a1423]/90">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[var(--border-subtle)] bg-[#f6f4ef] text-[#5e5b55]">
+              <thead className="border-b border-[var(--border-subtle)] bg-[#140f1b] text-[#b8adc5]">
                 <tr>
                   {Object.keys(turn.metrics[0]).map((col) => (
-                    <th key={col} className="px-3 py-2 font-medium">
+                    <th key={col} className="px-3.5 py-2 font-medium">
                       {col}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="tabular-nums divide-y divide-[var(--border-subtle)] text-[#171614]">
+              <tbody className="tabular-nums divide-y divide-[var(--border-subtle)] text-[#f4eff8]">
                 {turn.metrics.map((row, i) => (
                   <tr key={i}>
                     {Object.keys(turn.metrics![0]).map((col) => (
-                      <td key={col} className="px-3 py-2 font-mono">
+                      <td key={col} className="px-3.5 py-2 font-mono">
                         {String(row[col] ?? "—")}
                       </td>
                     ))}
@@ -120,7 +130,7 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
         ) : null}
 
         {turn.warnings && turn.warnings.length > 0 ? (
-          <ul className="mt-3 space-y-1 text-xs text-[#b45309]">
+          <ul className="space-y-1 text-xs text-[#e5b567]">
             {turn.warnings.map((warning) => (
               <li key={warning}>Note: {warning}</li>
             ))}
@@ -128,7 +138,7 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
         ) : null}
 
         {turn.answerCitations && turn.answerCitations.length > 0 ? (
-          <div className="mt-3 space-y-2">
+          <div className="space-y-2 pt-1">
             {turn.answerCitations.map((citation) => (
               <AnswerCitation key={citation.chunk_id} citation={citation} />
             ))}
@@ -136,7 +146,7 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
         ) : null}
 
         {turn.citations && turn.citations.length > 0 ? (
-          <div className="mt-3 space-y-2">
+          <div className="space-y-2 pt-1">
             {turn.citations.map((citation) => (
               <SourceCitation key={citation.chunk_id} citation={citation} />
             ))}

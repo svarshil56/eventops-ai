@@ -47,6 +47,7 @@ export interface CitationItem {
   page_end: number | null;
   event_id: string | null;
   source_reference: string;
+  excerpt?: string | null;
 }
 
 export interface RagAskResponse {
