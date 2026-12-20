@@ -1,57 +1,62 @@
 # Registration Metrics Specification
 
-> **Status:** `PENDING LIVE SCHEMA VALIDATION`
+> **Status:** `VALIDATED AGAINST LIVE NEON POSTGRESQL (CAPACITY UNRESOLVED)`
 >
-> Historical observations (not guaranteed current values and **not** yet re-verified against live Neon):
-> `users` (~4,285 active), `pass_purchases` (~4,279 confirmed), `user_event_registrations` (~31,192 mappings),
-> `event_registrations` (previously empty), `team` (previously empty).
-> Do **not** equate users, pass purchases, event registrations, unique participants, and team registrations.
+> Verified counts from live Neon (read-only, zero PII):
+> - `public.users`: **4,285** active users
+> - `public.pass_purchases`: **4,279** confirmed & verified (`gold`: 2,454, `silver`: 1,825)
+> - `public.user_event_registrations`: **31,192** rows (**2,618** distinct participants; **31,189** match numeric `event.event_id`, **3** orphan `"iclash"` rows)
+> - `public.event_registrations`: **0** rows (causes `public.v_event_registration_summary` to return `0` for all 38 events)
+> - `public.team` / `public.team_members`: **0** / **0** rows
 >
-> All SQL files in `scripts/database/` and `backend/app/intelligence/query_registry.py` are currently
-> **unvalidated templates** (`schema_validated = False`).
+> **Important:** Do **not** equate users (4,285), pass purchases (4,279), unique event registrants (2,618),
+> and total event registration mappings (31,192). They measure distinct concepts.
 
-## Metrics Under Investigation
+## Validated Metrics
 
-### 1. Registration Count per Event (`scripts/database/registrations_per_event.sql`)
-- **Definition:** Count of confirmed registrations associated with each event.
-- **Source tables:** _Pending inspection (`<events_table>`, `<registrations_table>`)_
-- **Calculation logic:** `COUNT(r.<reg_id_col>)` grouped by event.
-- **Filters to validate:** Confirmed status value; exclusion of cancelled/refunded/failed rows; deduplication rules.
-- **Potential limitations:** Team registrations may represent 1 team row or N member rows; pass purchases may be stored separately.
-- **Validated:** **No** — awaiting live Neon schema and data verification.
+### 1. Registration Count per Event (`public.user_event_registrations`)
+- **Definition:** Count of rows in `public.user_event_registrations` linked to each active event (`COALESCE(e.is_deleted, false) = false`).
+- **Source tables:** `public.event e` LEFT JOIN `public.user_event_registrations r ON r.event_id ~ '^[0-9]+$' AND r.event_id::bigint = e.event_id`.
+- **Calculation logic:** `COUNT(r.id)` grouped by `e.event_id, e.event_name`.
+- **Filters:** Exclude soft-deleted events (`is_deleted = true`) for active dashboards; trim trailing whitespace in `event_name`.
+- **Verified top events:**
+  - Treasure Hunt (`26`): **2,143**
+  - i.Quiz (`7`): **1,854**
+  - i.Ganith (`19`): **1,770**
+  - i.Clash (`2`): **1,764** (+ 3 orphan `"iclash"` rows not matched by numeric join)
+  - Catch The Flag (`9`): **1,719**
+  - i.Prompt (`1`): **1,704**
+- **Validated:** **Yes** (numeric join matches 31,189 / 31,192 rows).
 
-### 2. Event Capacity Utilisation (`scripts/database/capacity_utilisation.sql`)
-- **Definition:** `(confirmed_registrations / capacity) * 100`, rounded to 2 decimals.
-- **Source tables:** _Pending inspection (`<events_table>`, `<registrations_table>`)_
-- **Calculation logic:** `ROUND((COUNT(r.<reg_id_col>)::numeric / NULLIF(e.<capacity_col>, 0)) * 100, 2)`
-- **Filters to validate:** Confirmed registration definition; handling of `NULL` or `0` capacity; over-capacity / waitlists (> 100%).
-- **Potential limitations:** Events without an explicit capacity cannot produce a meaningful percentage.
-- **Validated:** **No** — awaiting live Neon schema and data verification.
+### 2. Event Capacity Utilisation (**UNRESOLVED — NO CAPACITY COLUMN**)
+- **Definition:** `(registration_count / capacity) * 100`.
+- **Status:** **NOT VALIDATED / BLOCKED ON SOURCE DATA.**
+- **Finding:** Neither `public.event` nor `public.event.custom_config` JSONB stores an event registration capacity or seat limit (only `minimumTeamSize` and `maximumTeamSize` exist).
+- **Safe behavior:** SQL returns `NULL::integer AS capacity` and `NULL::numeric AS utilisation_pct`. The alert engine skips events with missing capacity and never fabricates thresholds or alerts.
 
-### 3. Registration Count Across Events
-- **Definition:** Comparative total confirmed registrations across all events (or active events only).
-- **Source tables:** _Pending inspection_
-- **Calculation logic:** Derived from `registrations_per_event.sql`, optionally filtered by `is_active`.
-- **Filters to validate:** Whether a single participant can register for multiple events (affects unique-participant vs. total-registration sums).
-- **Potential limitations:** Sum of per-event registrations is **not** equal to unique participants if multi-event registration is allowed.
-- **Validated:** **No** — awaiting live Neon schema and data verification.
+### 3. Registration Count Across Active Events
+- **Definition:** Per-event registration counts ordered descending across all 27 active events.
+- **Limitation:** The sum across events is **not** equal to unique participants because one participant registers for an average of ~11.9 events (31,192 mappings / 2,618 distinct emails).
+- **Validated:** **Yes.**
 
-### 4. Registration Counts Grouped by Event Date (`scripts/database/registrations_by_date.sql`)
-- **Definition:** Number of events and confirmed registrations grouped by event date.
-- **Source tables:** _Pending inspection_
-- **Calculation logic:** `COUNT(DISTINCT e.<event_id_col>)` and `COUNT(r.<reg_id_col>)` grouped by `event_date`.
-- **Filters to validate:** Timezone conversion (UTC vs. local event timezone) and multi-day events.
-- **Potential limitations:** Multi-day events may double-count unless anchored to a canonical start date.
-- **Validated:** **No** — awaiting live Neon schema and data verification.
+### 4. Pass Purchases vs. Event Registrations
+- **Definition:** Confirmed, verified pass purchases from `public.pass_purchases` / `public.v_pass_analytics`.
+- **Live counts:** `4,279` total (`gold`: 2,454, `silver`: 1,825; 0 pending, 0 cancelled).
+- **Rule:** Never substitute `pass_purchases` for per-event registration counts.
+- **Validated:** **Yes.**
 
-## Critical Business Question Checklist
+### 5. Registration Counts Grouped by Event Date
+- **Definition:** Active events and registration counts grouped by `event_date::date`.
+- **Limitation:** See [DATA_QUALITY_REPORT.md](DATA_QUALITY_REPORT.md) — `i.Quiz` has `event_date` (`10-25`) disagreeing with `event_start_at` (`10-24`), and several events have inverted `event_end_at < event_start_at`.
+- **Validated:** **Partially** (date anomalies documented).
 
-Before marking any metric as validated, confirm against live schema/data:
+## Business Question Checklist
 
-1. What constitutes a **confirmed** registration?
-2. Are **pass purchases** equivalent to event registrations?
-3. Can one participant register for **multiple events**?
-4. Are **duplicate** registrations possible (and is there a unique constraint)?
-5. How are **cancelled or refunded** purchases represented?
-6. How are **team registrations** counted (per team vs. per participant)?
-7. Is **event capacity** stored explicitly on the events table or derived elsewhere?
+| Question | Verified Answer |
+|---|---|
+| What constitutes an active registration? | Rows in `public.user_event_registrations` (`event_registrations` is empty). |
+| Are pass purchases equal to event registrations? | **No** (4,279 passes vs. 31,192 event mappings across 2,618 unique emails). |
+| Can one participant register for multiple events? | **Yes** (~11.9 events per distinct registrant on average). |
+| Are cancelled/refunded passes present? | None currently (`0` pending, `0` cancelled in `v_pass_analytics`). |
+| How are team registrations counted? | `public.team` and `public.team_members` are both empty (0 rows). |
+| Is event capacity stored explicitly? | **No.** Must be provided externally or added to EventOps AI config before live capacity alerts can fire. |

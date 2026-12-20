@@ -1,47 +1,65 @@
 # Database Schema Documentation
 
-> **Status:** `AWAITING LIVE NEON CREDENTIALS`
+> **Status:** `VERIFIED AGAINST LIVE NEON POSTGRESQL (READ-ONLY)`
 >
-> No Neon PostgreSQL connection has been established yet. No table names, column names,
-> foreign keys, or constraints in this document are assumed or fabricated.
+> Verified on **PostgreSQL 18.7** (`aarch64-unknown-linux-gnu`) using a `READ ONLY`
+> transaction and aggregate/metadata-only queries. Zero participant PII was queried,
+> printed, or stored. Zero mutations were executed.
+>
+> Full raw column/constraint dump: [DATABASE_SCHEMA_RAW.md](DATABASE_SCHEMA_RAW.md)
+> (34 public tables/views).
 
-## How to Populate This Document
+## Domain Mapping Summary
 
-Once read-only Neon credentials are added to your local `.env` as `DATABASE_URL`, run:
+| Domain | Authoritative Table / View | Row Count | Notes |
+|---|---|---|---|
+| Events | `public.event` | 38 total (27 active, 11 soft-deleted) | PK `event_id bigint`, name `event_name`, soft-delete `is_deleted` |
+| Event Categories | `public.event_category` | 16 | Lookup table (`category_id` → `category_name`) |
+| Registrations (Legacy/Unused) | `public.event_registrations` | **0** | FK to `public.event.event_id`, contains PII columns — **currently empty** |
+| Registrations (Active Mappings) | `public.user_event_registrations` | **31,192** (2,618 distinct `user_email`) | `event_id` is `varchar` (no FK constraint); 31,189 match numeric `event.event_id`, 3 rows contain `"iclash"` |
+| Pass Purchases | `public.pass_purchases` | **4,279** | All `status='confirmed'`, `verification_status='verified'` (`gold`: 2,454, `silver`: 1,825) |
+| Teams | `public.team` / `public.team_members` | **0** / **0** | Both tables exist with FKs to `event`, currently empty |
+| Users | `public.users` | **4,285** active | Schema metadata & count only — never expose emails, phones, or passwords |
+| Event Capacity | **NOT PRESENT** | — | No `capacity` column exists on `public.event` or inside `custom_config` JSONB |
+| Event Schedules | `public.event` (`event_date`, `event_start_at`, `event_end_at`) | — | Several timestamp anomalies documented below |
+| Summary Views | `public.v_event_registration_summary`, `public.v_pass_analytics`, `public.v_pass_summary` | — | **Warning:** `v_event_registration_summary` returns `0` for all 38 events because it reads from empty `event_registrations` |
 
-```bash
-python scripts/database/inspect_schema.py \
-  --out-json data/processed/schema.json \
-  --out-md docs/DATABASE_SCHEMA_RAW.md
-```
+## Key Tables & Columns (Non-PII)
 
-The inspector opens a `READ ONLY` transaction and queries **only** `information_schema`
-and `pg_catalog`. It never reads table rows or participant personal information.
+### `public.event` (BASE TABLE)
+- **Primary Key:** `event_id bigint`
+- **Foreign Key:** `category_id` → `public.event_category(category_id)` (nullable; `Open Box` event 45 is `NULL`)
+- **Key Columns:** `event_name`, `category_id`, `event_date`, `venue`, `description`, `rulebook` (Google Drive URLs), `event_picture`, `event_start_at`, `event_end_at`, `is_registration_open`, `is_dau_free`, `is_team_paid_event`, `free_gold_passes`, `is_covered_by_pass`, `custom_config` (`jsonb`), `is_deleted`, `deleted_at`, `created_at`, `updated_at`.
+- **`custom_config` JSONB keys (exhaustively inspected across all 38 rows):**
+  - `isFunEvent`, `isRoboEvent`, `isTeamEvent`, `isTechnicalEvent`, `minimumTeamSize`, `maximumTeamSize`.
+  - **No event capacity / seat limit key exists anywhere in `custom_config`.**
 
-## Domains to Map After Live Inspection
+### `public.user_event_registrations` (BASE TABLE)
+- **Primary Key:** `id integer`
+- **Columns:** `user_email varchar` (PII — never expose), `event_id varchar` (**no FK constraint**).
+- **Join rule to `public.event`:** `r.event_id ~ '^[0-9]+$' AND r.event_id::bigint = e.event_id`.
+- **Orphan/slug rows:** 3 rows contain `event_id = 'iclash'` (corresponds to `event_id = 2`, `i.Clash`).
 
-| Domain | Status | Notes |
-|---|---|---|
-| Events | Pending inspection | IDs, names, active flag, dates, times, venues, capacity, descriptions, rulebook URLs |
-| Event Categories | Pending inspection | Relationship to events |
-| Registrations | Pending inspection | Confirmation status, event FK, team vs. individual representation |
-| Pass Purchases | Pending inspection | Distinguish pass purchases from individual event registrations |
-| Users | Pending inspection | Schema metadata only — never expose emails, phones, or passwords |
-| Event Capacity | Pending inspection | Confirm whether capacity is explicit, nullable, or stored elsewhere |
-| Event Schedules | Pending inspection | Check for multi-day or multi-slot structures |
-| Existing Alerts / Audit | Pending inspection | Confirm if any prior alert/audit tables exist |
+### `public.event_registrations` (BASE TABLE — Empty)
+- **Primary Key:** `registration_id bigint`
+- **Foreign Key:** `event_id` → `public.event(event_id)`
+- **Current row count:** `0`. Causes `public.v_event_registration_summary` to report `0` for every event.
+
+### `public.pass_purchases` (BASE TABLE)
+- **Primary Key:** `id uuid`
+- **Breakdown (`status`, `verification_status`, `allocation_source`):**
+  - `confirmed / verified / verified_sheet`: **4,144**
+  - `confirmed / verified / pr_sale`: **132**
+  - `confirmed / verified / admin_grant`: **3**
+- **View `v_pass_analytics`:** `gold`: 2,454 confirmed, `silver`: 1,825 confirmed (0 pending, 0 cancelled).
 
 ## Security Rules Enforced
 
-- Read-only database credentials only for existing platform tables.
+- Read-only database connection (`SET TRANSACTION READ ONLY`) for all inspection and analytics queries.
 - No `INSERT`, `UPDATE`, `DELETE`, or DDL migrations on existing tables.
 - No participant PII printed, logged, or committed to documentation.
-- EventOps AI-owned tables (e.g., alerts) will be designed and approved separately in Phase 6.
+- EventOps AI-owned tables (e.g., alerts) remain separate from existing platform tables.
 
-## Schema Snapshot (To Be Completed)
+## Verified Data Quality Observations
 
-- **Tables inspected:** _Pending live connection_
-- **Primary & Foreign Keys:** _Pending live connection_
-- **Constraints & Indexes:** _Pending live connection_
-- **Data quality observations:** _Pending live connection_
-- **Clarification items:** See [DATA_QUALITY_REPORT.md](DATA_QUALITY_REPORT.md)
+See [DATA_QUALITY_REPORT.md](DATA_QUALITY_REPORT.md) for the complete list of duplicate event names, trailing whitespace, inverted start/end timestamps, `"iclash"` orphan slugs, missing `rulebook` URLs, and the missing `capacity` field.

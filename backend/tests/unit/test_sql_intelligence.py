@@ -89,7 +89,7 @@ def test_sql_tools_execute_parameterized_queries_and_handle_empty_or_error() -> 
     tools = SQLIntelligenceTools(executor)
     res = tools.get_event_registration_count("SYNAPSE")
     assert res.rows[0]["registration_count"] == 435
-    assert res.schema_validated is False
+    assert res.schema_validated is True
     assert executor.calls[0][1] == {"event_name": "SYNAPSE"}
     assert "%(event_name)s" in executor.calls[0][0]
 

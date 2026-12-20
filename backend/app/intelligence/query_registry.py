@@ -1,8 +1,12 @@
 """Allowlisted, parameterized SQL query registry (EventOps AI Phase 5).
 
-IMPORTANT: All templates below have `schema_validated=False` because live Neon
-PostgreSQL credentials have not been provided yet. Replace table/column names
-with verified identifiers after running `scripts/database/inspect_schema.py`.
+Validated against live Neon PostgreSQL 18.7 (read-only, zero PII):
+- Events table: `public.event` (PK `event_id bigint`, name `event_name`, soft-delete `is_deleted`)
+- Active registrations table: `public.user_event_registrations` (`event_id varchar`, no FK;
+  31,189 / 31,192 rows match numeric `event.event_id`; 3 orphan rows use slug `'iclash'`)
+- `public.event_registrations` is empty (0 rows), so `v_event_registration_summary` returns 0.
+- No top-level or JSONB `capacity` column exists on `public.event`; therefore
+  `EVENT_CAPACITY_UTILISATION` remains `schema_validated=False` and returns NULL capacity.
 """
 
 from __future__ import annotations
@@ -38,65 +42,82 @@ class RegisteredQuery:
 QUERY_REGISTRY: dict[QueryName, RegisteredQuery] = {
     QueryName.EVENT_OVERVIEW: RegisteredQuery(
         name=QueryName.EVENT_OVERVIEW,
-        description="List non-PII event metadata (ID, name, date, venue, capacity).",
+        description="List non-PII active event metadata (ID, name, date, venue, capacity=NULL).",
         sql_template=(
-            "SELECT e.id AS event_id, e.name AS event_name, e.event_date, e.venue, e.capacity "
-            "FROM events AS e "
-            "ORDER BY e.event_date ASC, e.name ASC"
+            "SELECT e.event_id, TRIM(e.event_name) AS event_name, e.event_date, "
+            "e.venue, NULL::integer AS capacity "
+            "FROM public.event AS e "
+            "WHERE COALESCE(e.is_deleted, false) = false "
+            "ORDER BY e.event_date ASC, TRIM(e.event_name) ASC"
         ),
         expected_columns=("event_id", "event_name", "event_date", "venue", "capacity"),
-        metric_definition="Catalogued events from the operational events table.",
-        schema_validated=False,
+        metric_definition=(
+            "Active catalogued events from public.event (is_deleted = false). "
+            "capacity is NULL because no capacity column exists in the live schema."
+        ),
+        schema_validated=True,
     ),
     QueryName.EVENT_REGISTRATION_COUNT: RegisteredQuery(
         name=QueryName.EVENT_REGISTRATION_COUNT,
-        description="Confirmed registration count for a single named event (aggregate, no PII).",
+        description="Registration mapping count for a single named active event (no PII).",
         sql_template=(
-            "SELECT e.id AS event_id, e.name AS event_name, "
+            "SELECT e.event_id, TRIM(e.event_name) AS event_name, "
             "COUNT(r.id) AS registration_count "
-            "FROM events AS e "
-            "LEFT JOIN user_event_registrations AS r ON r.event_id = e.id "
-            "WHERE LOWER(e.name) = LOWER(%(event_name)s) "
-            "GROUP BY e.id, e.name"
+            "FROM public.event AS e "
+            "LEFT JOIN public.user_event_registrations AS r "
+            "ON r.event_id ~ '^[0-9]+$' AND r.event_id::bigint = e.event_id "
+            "WHERE COALESCE(e.is_deleted, false) = false "
+            "AND LOWER(TRIM(e.event_name)) = LOWER(TRIM(%(event_name)s)) "
+            "GROUP BY e.event_id, TRIM(e.event_name)"
         ),
         expected_columns=("event_id", "event_name", "registration_count"),
         metric_definition=(
-            "Count of rows in user_event_registrations per event. "
-            "UNRESOLVED until live schema verifies pass purchases vs. event registrations."
+            "Count of rows in public.user_event_registrations matching numeric event.event_id "
+            "(31,189 / 31,192 rows match; 3 orphan 'iclash' slug rows excluded). "
+            "Distinct from pass_purchases (4,279) and unique users (4,285)."
         ),
-        schema_validated=False,
+        schema_validated=True,
         requires_event_param=True,
     ),
     QueryName.REGISTRATIONS_ACROSS_EVENTS: RegisteredQuery(
         name=QueryName.REGISTRATIONS_ACROSS_EVENTS,
-        description="Registration counts grouped across all events, highest first.",
+        description="Registration counts grouped across all active events, highest first.",
         sql_template=(
-            "SELECT e.id AS event_id, e.name AS event_name, "
+            "SELECT e.event_id, TRIM(e.event_name) AS event_name, "
             "COUNT(r.id) AS registration_count "
-            "FROM events AS e "
-            "LEFT JOIN user_event_registrations AS r ON r.event_id = e.id "
-            "GROUP BY e.id, e.name "
-            "ORDER BY registration_count DESC, e.name ASC"
+            "FROM public.event AS e "
+            "LEFT JOIN public.user_event_registrations AS r "
+            "ON r.event_id ~ '^[0-9]+$' AND r.event_id::bigint = e.event_id "
+            "WHERE COALESCE(e.is_deleted, false) = false "
+            "GROUP BY e.event_id, TRIM(e.event_name) "
+            "ORDER BY registration_count DESC, TRIM(e.event_name) ASC"
         ),
         expected_columns=("event_id", "event_name", "registration_count"),
         metric_definition=(
-            "Per-event registration row count. Not equal to unique users if multi-event "
-            "registration is permitted."
+            "Per-event registration row count from public.user_event_registrations. "
+            "Not equal to unique participants (2,618) because multi-event registration is allowed."
         ),
-        schema_validated=False,
+        schema_validated=True,
     ),
     QueryName.EVENT_CAPACITY_UTILISATION: RegisteredQuery(
         name=QueryName.EVENT_CAPACITY_UTILISATION,
-        description="Capacity utilisation (%) per event or for a specific named event.",
+        description=(
+            "Capacity utilisation (%) per event — returns NULL capacity/utilisation until "
+            "an authoritative capacity source is added."
+        ),
         sql_template=(
-            "SELECT e.id AS event_id, e.name AS event_name, "
-            "COUNT(r.id) AS registration_count, e.capacity, "
-            "ROUND((COUNT(r.id)::numeric / NULLIF(e.capacity, 0)) * 100, 2) AS utilisation_pct "
-            "FROM events AS e "
-            "LEFT JOIN user_event_registrations AS r ON r.event_id = e.id "
-            "WHERE (%(event_name)s IS NULL OR LOWER(e.name) = LOWER(%(event_name)s)) "
-            "GROUP BY e.id, e.name, e.capacity "
-            "ORDER BY utilisation_pct DESC NULLS LAST, e.name ASC"
+            "SELECT e.event_id, TRIM(e.event_name) AS event_name, "
+            "COUNT(r.id) AS registration_count, "
+            "NULL::integer AS capacity, "
+            "NULL::numeric AS utilisation_pct "
+            "FROM public.event AS e "
+            "LEFT JOIN public.user_event_registrations AS r "
+            "ON r.event_id ~ '^[0-9]+$' AND r.event_id::bigint = e.event_id "
+            "WHERE COALESCE(e.is_deleted, false) = false "
+            "AND (%(event_name)s IS NULL OR "
+            "LOWER(TRIM(e.event_name)) = LOWER(TRIM(%(event_name)s))) "
+            "GROUP BY e.event_id, TRIM(e.event_name) "
+            "ORDER BY registration_count DESC, TRIM(e.event_name) ASC"
         ),
         expected_columns=(
             "event_id",
@@ -106,36 +127,40 @@ QUERY_REGISTRY: dict[QueryName, RegisteredQuery] = {
             "utilisation_pct",
         ),
         metric_definition=(
-            "(registration_count / capacity) * 100 using NULLIF(capacity, 0) to avoid "
-            "division by zero."
+            "UNRESOLVED: no event capacity column exists in public.event or custom_config JSONB "
+            "(only minimumTeamSize/maximumTeamSize are stored)."
         ),
         schema_validated=False,
     ),
     QueryName.HIGHEST_REGISTRATION_EVENT: RegisteredQuery(
         name=QueryName.HIGHEST_REGISTRATION_EVENT,
-        description="Identify the event(s) with the highest current registration count.",
+        description="Identify the active event with the highest current registration count.",
         sql_template=(
-            "SELECT e.id AS event_id, e.name AS event_name, "
+            "SELECT e.event_id, TRIM(e.event_name) AS event_name, "
             "COUNT(r.id) AS registration_count "
-            "FROM events AS e "
-            "LEFT JOIN user_event_registrations AS r ON r.event_id = e.id "
-            "GROUP BY e.id, e.name "
-            "ORDER BY registration_count DESC, e.name ASC "
+            "FROM public.event AS e "
+            "LEFT JOIN public.user_event_registrations AS r "
+            "ON r.event_id ~ '^[0-9]+$' AND r.event_id::bigint = e.event_id "
+            "WHERE COALESCE(e.is_deleted, false) = false "
+            "GROUP BY e.event_id, TRIM(e.event_name) "
+            "ORDER BY registration_count DESC, TRIM(e.event_name) ASC "
             "LIMIT 1"
         ),
         expected_columns=("event_id", "event_name", "registration_count"),
-        metric_definition="Top event ranked by confirmed registration count.",
-        schema_validated=False,
+        metric_definition="Top active event ranked by public.user_event_registrations row count.",
+        schema_validated=True,
     ),
     QueryName.EVENT_SCHEDULE_AND_VENUE: RegisteredQuery(
         name=QueryName.EVENT_SCHEDULE_AND_VENUE,
-        description="Retrieve event date, start/end times, and venue (no PII).",
+        description="Retrieve active event date, start/end timestamps, and venue (no PII).",
         sql_template=(
-            "SELECT e.id AS event_id, e.name AS event_name, e.event_date, "
-            "e.start_time, e.end_time, e.venue "
-            "FROM events AS e "
-            "WHERE (%(event_name)s IS NULL OR LOWER(e.name) = LOWER(%(event_name)s)) "
-            "ORDER BY e.event_date ASC, e.name ASC"
+            "SELECT e.event_id, TRIM(e.event_name) AS event_name, e.event_date, "
+            "e.event_start_at AS start_time, e.event_end_at AS end_time, e.venue "
+            "FROM public.event AS e "
+            "WHERE COALESCE(e.is_deleted, false) = false "
+            "AND (%(event_name)s IS NULL OR "
+            "LOWER(TRIM(e.event_name)) = LOWER(TRIM(%(event_name)s))) "
+            "ORDER BY e.event_date ASC, TRIM(e.event_name) ASC"
         ),
         expected_columns=(
             "event_id",
@@ -145,8 +170,12 @@ QUERY_REGISTRY: dict[QueryName, RegisteredQuery] = {
             "end_time",
             "venue",
         ),
-        metric_definition="Canonical schedule and venue metadata from the events table.",
-        schema_validated=False,
+        metric_definition=(
+            "Canonical schedule and venue metadata from public.event "
+            "(note: some events have inverted event_end_at < event_start_at; "
+            "see DATA_QUALITY_REPORT.md)."
+        ),
+        schema_validated=True,
     ),
 }
 
