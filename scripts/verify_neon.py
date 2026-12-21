@@ -1,4 +1,4 @@
-"""Read-only Neon PostgreSQL verification script (EventOps AI).
+"""Read-only Neon PostgreSQL verification script (SAARTHI).
 
 Never prints DATABASE_URL, never mutates operational tables, and never fetches
 participant personal information. Uses read-only transactions and timeouts.

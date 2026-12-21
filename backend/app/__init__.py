@@ -1,1 +1,1 @@
-"""EventOps AI backend application package."""
+"""SAARTHI backend application package."""

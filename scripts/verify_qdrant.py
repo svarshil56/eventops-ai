@@ -1,4 +1,4 @@
-"""Read-only Qdrant verification script for EventOps AI.
+"""Read-only Qdrant verification script for SAARTHI.
 
 Verifies QDRANT_URL / QDRANT_API_KEY connectivity and collection metadata without
 modifying, creating, or deleting any collection or vectors.

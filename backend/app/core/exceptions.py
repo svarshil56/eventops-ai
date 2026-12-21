@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 
 class EventOpsError(Exception):
-    """Base domain exception for EventOps AI."""
+    """Base domain exception for SAARTHI."""
 
     def __init__(
         self,

@@ -1,8 +1,8 @@
-# EventOps AI — Local Demo Launcher (Windows PowerShell)
+# SAARTHI — Local Demo Launcher (Windows PowerShell)
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
-Write-Host "=== EventOps AI Isolated Demo Launcher ===" -ForegroundColor Cyan
+Write-Host "=== SAARTHI Isolated Demo Launcher ===" -ForegroundColor Cyan
 
 # Force explicit demo mode; clear production secrets from child env
 $env:APP_ENV = "demo"

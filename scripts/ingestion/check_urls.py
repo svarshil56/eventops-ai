@@ -1,4 +1,4 @@
-"""URL accessibility checker for event rulebooks and documents (EventOps AI Phase 1).
+"""URL accessibility checker for event rulebooks and documents (SAARTHI Phase 1).
 
 Performs polite HEAD/GET checks without bypassing authentication or access
 controls. Flags Google Drive or auth-gated pages for manual download.

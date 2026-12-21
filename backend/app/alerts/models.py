@@ -32,7 +32,7 @@ def build_deduplication_key(event_id: str, alert_type: AlertType) -> str:
 
 @dataclass
 class AlertRecord:
-    """Persisted EventOps AI alert record (separate from platform operational tables)."""
+    """Persisted SAARTHI alert record (separate from platform operational tables)."""
 
     alert_id: str
     event_id: str

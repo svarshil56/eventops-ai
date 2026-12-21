@@ -1,4 +1,4 @@
-"""Read-only PostgreSQL schema inspector for Neon (EventOps AI Phase 1).
+"""Read-only PostgreSQL schema inspector for Neon (SAARTHI Phase 1).
 
 Connects using DATABASE_URL from the environment / .env file, sets the session
 to READ ONLY, queries only information_schema and pg_catalog metadata (never

@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     # Application
     app_env: Literal["development", "staging", "production", "test", "demo"] = "development"
     demo_mode: bool = False
-    app_name: str = "EventOps AI"
+    app_name: str = "SAARTHI"
     app_version: str = "0.1.0"
     app_debug: bool = False
     api_host: str = "0.0.0.0"

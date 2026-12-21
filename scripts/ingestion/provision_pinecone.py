@@ -1,4 +1,4 @@
-"""Explicit Pinecone index provisioning script for EventOps AI (Phase 2).
+"""Explicit Pinecone index provisioning script for SAARTHI (Phase 2).
 
 Never deletes or recreates an existing index. Dynamically detects the embedding
 dimension from the configured Sentence Transformers model before creating a new

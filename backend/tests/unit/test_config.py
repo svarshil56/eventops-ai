@@ -8,7 +8,7 @@ from app.core.config import Settings
 
 def test_default_settings_are_valid() -> None:
     settings = Settings(_env_file=None)
-    assert settings.app_name == "EventOps AI"
+    assert settings.app_name == "SAARTHI"
     assert settings.registration_warning_threshold == 85.0
     assert settings.rag_top_k == 5
     assert settings.cors_origin_list == ["http://localhost:3000"]

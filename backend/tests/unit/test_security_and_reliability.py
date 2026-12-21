@@ -1,4 +1,4 @@
-"""Security and reliability regression tests for EventOps AI."""
+"""Security and reliability regression tests for SAARTHI."""
 
 from __future__ import annotations
 

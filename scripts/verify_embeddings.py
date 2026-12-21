@@ -1,4 +1,4 @@
-"""Local Sentence Transformers embedding verification script (EventOps AI)."""
+"""Local Sentence Transformers embedding verification script (SAARTHI)."""
 
 from __future__ import annotations
 

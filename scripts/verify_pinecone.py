@@ -1,4 +1,4 @@
-"""Non-destructive Pinecone verification script (EventOps AI).
+"""Non-destructive Pinecone verification script (SAARTHI).
 
 Never creates, deletes, or recreates indexes and never upserts test vectors.
 """

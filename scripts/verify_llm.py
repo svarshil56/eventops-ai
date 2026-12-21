@@ -1,4 +1,4 @@
-"""Minimal synthetic Hugging Face LLM verification script (EventOps AI).
+"""Minimal synthetic Hugging Face LLM verification script (SAARTHI).
 
 Never sends real participant data or private event documents.
 """

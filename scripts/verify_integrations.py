@@ -28,7 +28,7 @@ def render_report_markdown(results: list[dict[str, Any]]) -> str:
     """Render secret-free Markdown integration verification report."""
     now = datetime.now(UTC).isoformat()
     lines = [
-        "# EventOps AI — Integration Verification Report",
+        "# SAARTHI — Integration Verification Report",
         "",
         f"Generated at: `{now}`",
         "",
@@ -91,7 +91,7 @@ def derive_composite_results(base: dict[str, dict[str, Any]]) -> list[dict[str, 
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify EventOps AI external integrations safely.")
+    parser = argparse.ArgumentParser(description="Verify SAARTHI external integrations safely.")
     parser.add_argument(
         "--out",
         type=Path,

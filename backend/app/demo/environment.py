@@ -41,7 +41,7 @@ def resolve_demo_root() -> Path:
 
 
 class DemoEnvironment:
-    """Self-contained local demo runtime reusing all real EventOps AI interfaces."""
+    """Self-contained local demo runtime reusing all real SAARTHI interfaces."""
 
     def __init__(self, demo_root: Path | None = None, warning_threshold: float = 85.0) -> None:
         self.demo_root = demo_root or resolve_demo_root()

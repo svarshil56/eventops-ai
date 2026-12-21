@@ -1,4 +1,4 @@
-"""Document text extraction and metadata builder for EventOps AI (Phase 1).
+"""Document text extraction and metadata builder for SAARTHI (Phase 1).
 
 Reads original documents from data/documents/<document_type>/ without modifying
 them, preserves page boundaries for PDFs, detects likely section headings, and

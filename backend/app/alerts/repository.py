@@ -16,7 +16,7 @@ class InvalidAlertTransitionError(Exception):
 
 
 class AlertRepository(Protocol):
-    """Persistence contract isolating EventOps AI alerts from platform operational tables."""
+    """Persistence contract isolating SAARTHI alerts from platform operational tables."""
 
     def list_all(self) -> list[AlertRecord]: ...
 
