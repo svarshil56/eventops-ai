@@ -1,4 +1,4 @@
-# Abstention & Conflict Strategy (Phase 4)
+# Abstention and Conflict Strategy
 
 Implemented in `backend/app/rag/generation/abstention.py`.
 

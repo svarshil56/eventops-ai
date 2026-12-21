@@ -1,4 +1,4 @@
-# Generation Evaluation (Phase 4)
+# Generation Evaluation
 
 > **Status:** `METRICS IMPLEMENTED — NO REAL BENCHMARK SCORES RECORDED YET`
 
@@ -10,4 +10,4 @@ Implemented in `backend/app/rag/evaluation/generation_metrics.py`:
 - **Abstention Accuracy** — Fraction of `(expected_abstain, actual_abstain)` pairs classified accurately.
 - **Unsupported Claim Rate** — Ratio of stripped invalid citations to total citations attempted by the model.
 
-Live faithfulness and answer-correctness evaluation await real documents, `HF_TOKEN`, and manually verified ground-truth answers.
+No benchmark scores are published yet. A manually verified dataset and a successful configured provider run are required before computing meaningful citation/abstention results. The configured provider is Gemini; Hugging Face remains optional.

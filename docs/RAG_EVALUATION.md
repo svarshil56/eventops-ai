@@ -1,4 +1,4 @@
-# RAG Evaluation Framework (Phase 3)
+# RAG Evaluation Framework
 
 > **Status:** `FRAMEWORK IMPLEMENTED — NO REAL VERIFIED BENCHMARK SCORES YET`
 
@@ -17,7 +17,7 @@ python -m app.rag.evaluation.run \
   --out ../data/evaluation/bm25_results.json
 ```
 
-Supported strategies: `bm25`, `dense`, `hybrid`, `hybrid_rerank`.
+Supported strategies: `bm25`, `dense`, `hybrid`, `hybrid_rerank`. The live default vector-store/embedding path is Qdrant/Gemini; the test strategy and provider configuration must be chosen explicitly for a reproducible run.
 Rows with `illustrative_only: true` are automatically excluded so fake scores cannot be produced.
 
 ## Metrics

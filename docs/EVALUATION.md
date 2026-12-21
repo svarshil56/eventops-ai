@@ -12,20 +12,20 @@ rulebooks and FAQs. No benchmark scores are reported yet.
 - **Precision@K** — Fraction of the top K retrieved slots occupied by relevant `chunk_id`s.
 - **Mean Reciprocal Rank (MRR)** — Average of `1 / rank` of the first relevant chunk across all answerable queries.
 
-## Planned Incremental Comparison (Phase 3+)
+## Implemented Retrieval Strategies
 
-Every retrieval configuration will be evaluated on the exact same labelled dataset:
+The evaluation runner accepts these strategies for comparison on the same labelled dataset:
 
-1. Dense retrieval baseline (Phase 2 — current implementation)
-2. Dense + BM25 lexical retrieval
-3. Dense + BM25 + Reciprocal Rank Fusion (RRF)
-4. Hybrid retrieval + metadata filtering
-5. Hybrid retrieval + cross-encoder reranking
+1. `dense` — configured embedding model + selected vector store
+2. `bm25` — local lexical retrieval
+3. `hybrid` — dense + BM25 + RRF
+4. `hybrid_rerank` — hybrid retrieval with optional cross-encoder reranking
 
-## Future Generation Metrics (Phase 4)
+## Generation Metrics
 
-Once LLM answer generation is introduced, also measure:
-- Answer correctness
-- Faithfulness (groundedness in retrieved context)
-- Citation accuracy
-- Correct abstention rate on unanswerable questions
+Generation metrics are also implemented in `backend/app/rag/evaluation/generation_metrics.py`:
+- Citation accuracy and completeness
+- Abstention accuracy
+- Unsupported claim rate (invalid citations removed relative to citation attempts)
+
+The framework exists, but no real benchmark scores are published until the dataset contains manually verified ground truth.

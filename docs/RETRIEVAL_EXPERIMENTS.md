@@ -1,14 +1,14 @@
 # Retrieval Experiments Log
 
-> **Status:** `PENDING VERIFIED EVALUATION DATASET & LIVE PINECONE CREDENTIALS`
+> **Status:** `RETRIEVAL STRATEGIES IMPLEMENTED — PENDING VERIFIED EVALUATION DATASET`
 
 No benchmark numbers are fabricated or populated below. Run `python -m app.rag.evaluation.run`
-once real event documents are ingested and `data/evaluation/questions.jsonl` contains manually
-verified ground-truth records.
+once approved documents are ingested and `data/evaluation/questions.jsonl` contains manually
+verified ground-truth records. Qdrant is the default vector store and Gemini is the configured embedding provider.
 
 | Strategy | Recall@5 | Precision@5 | Hit Rate@5 | MRR | Avg Latency (ms) | Status |
 |---|---|---|---|---|---|---|
-| A. Dense only (`all-MiniLM-L6-v2`) | — | — | — | — | — | Pending live Pinecone + verified labels |
+| A. Dense only (Gemini `gemini-embedding-001`) | — | — | — | — | — | Pending verified labels |
 | B. BM25 only (Okapi BM25) | — | — | — | — | — | Pending real docs + verified labels |
-| C. Dense + BM25 + RRF (`k=60`) | — | — | — | — | — | Pending live Pinecone + verified labels |
-| D. Dense + BM25 + RRF + Cross-Encoder | — | — | — | — | — | Pending live Pinecone + verified labels |
+| C. Qdrant dense + BM25 + RRF (`k=60`) | — | — | — | — | — | Pending verified labels |
+| D. Hybrid + optional Cross-Encoder | — | — | — | — | — | Pending verified labels and enabled reranker |

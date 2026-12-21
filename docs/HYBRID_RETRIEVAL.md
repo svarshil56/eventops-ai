@@ -1,14 +1,16 @@
-# Hybrid Retrieval Architecture (Phase 3)
+# Hybrid Retrieval Architecture
 
 ```mermaid
 flowchart LR
-    Q["User Query + Filters"] --> D["Dense Retrieval (Pinecone + MiniLM-L6-v2)"]
+    Q["User Query + Filters"] --> D["Dense Retrieval (Gemini + Qdrant by default)"]
     Q --> B["BM25 Lexical Retrieval (LocalChunkStore)"]
     D --> RRF["Reciprocal Rank Fusion (rrf_k=60)"]
     B --> RRF
-    RRF --> CE["Optional Cross-Encoder Reranker (CPU)"]
+    RRF --> CE["Optional Cross-Encoder Reranker (disabled by default)"]
     CE --> OUT["Final Top-K with Explainable Provenance"]
 ```
+
+The live service builds this retrieval path for `POST /api/rag/ask` and the assistant's document-query route. `POST /api/rag/search` intentionally remains dense-only.
 
 ## 1. Why BM25 Alongside Dense Retrieval?
 Dense embeddings capture semantic paraphrases well but can miss exact event codes, acronyms, fee values, or specific rule labels. Okapi BM25 (`backend/app/rag/retrieval/bm25_retriever.py`) scores exact token overlap reproducibly from `LocalChunkStore` with zero extra database infrastructure.
@@ -32,6 +34,8 @@ Default `RAG_RRF_K = 60`. Duplicates are removed by `chunk_id`, and each result 
 | Stage | Latency Profile | Infrastructure |
 |---|---|---|
 | BM25 | Very fast (in-memory CPU) | None (rebuilt from `LocalChunkStore`) |
-| Dense | Network + embedding time | Pinecone + `sentence-transformers` |
+| Dense | Network embedding + vector search | Gemini embeddings + Qdrant by default; optional legacy Sentence Transformers/Pinecone adapters |
 | RRF | Sub-millisecond | None |
 | Cross-Encoder | Higher CPU cost per candidate pair | Optional (`RAG_CANDIDATE_POOL_SIZE=20`) |
+
+Gemini uses `gemini-embedding-001` with 3072 dimensions by default. The Qdrant collection dimension must match. Full text for the shared ingestion path is hydrated from `LocalChunkStore`; Qdrant stores the vector and source metadata.

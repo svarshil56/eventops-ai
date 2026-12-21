@@ -2,7 +2,8 @@
 
 ```mermaid
 flowchart TD
-    UI["Frontend (/chat, /alerts, /)"] --> API["POST /api/assistant/query"]
+    UI["Frontend (/chat)"] --> API["POST /api/assistant/query"]
+    API -->|Supported broad public overview| CAT["Curated facts + official links"]
     API --> IC["IntentClassifier + Context Resolver"]
     IC --> EP["ExecutionPlan"]
     EP -->|DATABASE_QUERY / COMBINED_QUERY| SQL["SQLIntelligenceTools (Read-Only)"]
@@ -14,4 +15,4 @@ flowchart TD
     RC --> RESP["Unified Response (request_id, sources, execution, latencies)"]
 ```
 
-The orchestrator coordinates existing subsystems cleanly without duplicating business logic or introducing multi-agent frameworks.
+Detailed rules and committee/core-member questions bypass the curated public catalogue and route to document RAG. In production/staging, the public assistant response omits internal execution and latency diagnostics. The orchestrator coordinates existing subsystems without duplicating business logic or introducing multi-agent frameworks.

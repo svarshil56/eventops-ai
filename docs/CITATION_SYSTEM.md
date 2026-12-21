@@ -1,4 +1,4 @@
-# Citation System (Phase 4)
+# Citation System
 
 Implemented in `backend/app/rag/generation/citations.py`.
 
