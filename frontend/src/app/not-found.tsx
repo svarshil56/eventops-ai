@@ -12,9 +12,9 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-6 rounded-[var(--radius-control)] bg-[#FB3640] px-5 py-2.5 text-xs font-semibold text-[#000F08] shadow-sm transition hover:bg-[#E52C36]"
+        className="mt-6 rounded-[var(--radius-control)] bg-[#FB3640] px-5 py-2.5 text-xs font-semibold text-[#0A0A0A] shadow-sm transition hover:bg-[#E52C36]"
       >
-        Return to Command Centre
+        Return to SAARTHI
       </Link>
     </main>
   );

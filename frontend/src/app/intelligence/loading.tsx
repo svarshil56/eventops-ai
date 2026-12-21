@@ -1,5 +1,5 @@
-import { BrandedLoader } from "@/components/ui/Skeleton";
+import { PageLoader } from "@/components/ui/PageLoader";
 
 export default function IntelligenceLoading() {
-  return <BrandedLoader label="Opening Live SQL Intelligence workspace…" />;
+  return <PageLoader label="Opening Live SQL Intelligence workspace…" />;
 }

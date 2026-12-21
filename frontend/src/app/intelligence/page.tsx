@@ -98,7 +98,7 @@ export default function IntelligencePage() {
           <button
             type="submit"
             disabled={loading || !question.trim()}
-            className="rounded-[var(--radius-control)] bg-[#FB3640] px-4 py-2.5 text-sm font-semibold text-[#000F08] transition hover:bg-[#E52C36] disabled:opacity-50"
+            className="rounded-[var(--radius-control)] bg-[#FB3640] px-4 py-2.5 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#E52C36] disabled:opacity-50"
           >
             {loading ? "Running…" : "Run Query"}
           </button>
@@ -131,7 +131,7 @@ export default function IntelligencePage() {
             {data.metrics.length > 0 ? (
               <div className="space-y-4">
                 {typeof data.metrics[0].registration_count === "number" ? (
-                  <div className="space-y-2.5 rounded-lg border border-[var(--border-subtle)] bg-[#000F08] p-4">
+                  <div className="space-y-2.5 rounded-lg border border-[var(--border-subtle)] bg-[#0A0A0A] p-4">
                     <div className="text-[11px] font-medium uppercase tracking-wider text-[#969696]">
                       Registration Comparison
                     </div>
@@ -163,7 +163,7 @@ export default function IntelligencePage() {
                 ) : null}
                 <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[var(--border-subtle)] bg-[#000F08] text-[#D2D2D2]">
+                    <thead className="border-b border-[var(--border-subtle)] bg-[#0A0A0A] text-[#D2D2D2]">
                       <tr>
                         {Object.keys(data.metrics[0]).map((col) => (
                           <th key={col} className="px-3 py-2 font-medium">
@@ -183,7 +183,7 @@ export default function IntelligencePage() {
                     </thead>
                     <tbody className="tabular-nums divide-y divide-[var(--border-subtle)] text-[#E3DAC9]">
                       {sortedMetrics.map((row, i) => (
-                        <tr key={i} className="transition hover:bg-[#000F08]/70">
+                        <tr key={i} className="transition hover:bg-[#0A0A0A]/70">
                           {Object.keys(data.metrics[0]).map((col) => (
                             <td key={col} className="px-3 py-2 font-mono">
                               {String(row[col] ?? "—")}

@@ -16,7 +16,7 @@ export default function GlobalError({
       <button
         type="button"
         onClick={reset}
-        className="mt-5 rounded-[var(--radius-control)] bg-[#FB3640] px-4 py-2 text-sm font-semibold text-[#000F08] hover:bg-[#E52C36]"
+        className="mt-5 rounded-[var(--radius-control)] bg-[#FB3640] px-4 py-2 text-sm font-semibold text-[#0A0A0A] hover:bg-[#E52C36]"
       >
         Try again
       </button>

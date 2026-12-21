@@ -52,7 +52,7 @@ export default function KnowledgePage() {
           <button
             type="submit"
             disabled={loading || !query.trim()}
-            className="rounded-[var(--radius-control)] bg-[#FB3640] px-5 py-2.5 text-sm font-semibold text-[#000F08] transition hover:bg-[#E52C36] disabled:opacity-50"
+            className="rounded-[var(--radius-control)] bg-[#FB3640] px-5 py-2.5 text-sm font-semibold text-[#0A0A0A] transition hover:bg-[#E52C36] disabled:opacity-50"
           >
             {loading ? "Searching…" : "Search"}
           </button>

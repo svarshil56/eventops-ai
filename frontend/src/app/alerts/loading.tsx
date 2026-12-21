@@ -1,5 +1,5 @@
-import { BrandedLoader } from "@/components/ui/Skeleton";
+import { PageLoader } from "@/components/ui/PageLoader";
 
 export default function AlertsLoading() {
-  return <BrandedLoader label="Loading capacity alerts and monitoring history…" />;
+  return <PageLoader label="Loading capacity alerts and monitoring history…" />;
 }

@@ -10,7 +10,7 @@ export function SystemStatusPanel({ services }: SystemStatusPanelProps) {
       {services.map((svc) => (
         <div
           key={svc.name}
-          className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1B1B1B] p-4 text-xs shadow-[0_1px_2px_rgba(0,15,8,0.12)] transition hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-[0_8px_22px_rgba(0,15,8,0.2)]"
+          className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1B1B1B] p-4 text-xs transition-colors hover:border-[var(--border-strong)]"
         >
           <div className="flex items-center gap-2 font-medium text-[#E3DAC9]">
             <span

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { PageLoader } from "@/components/ui/PageLoader";
 import {
   acknowledgeAlert,
   fetchActiveAlerts,
@@ -90,7 +91,7 @@ export function AlertsDashboard() {
             type="button"
             onClick={() => setTab("active")}
             className={`rounded-md px-3 py-1 text-xs font-medium transition ${
-              tab === "active" ? "bg-[#FB3640] text-[#000F08]" : "text-[#D2D2D2] hover:text-[#E3DAC9]"
+              tab === "active" ? "bg-[#FB3640] text-[#0A0A0A]" : "text-[#D2D2D2] hover:text-[#E3DAC9]"
             }`}
           >
             Active
@@ -100,7 +101,7 @@ export function AlertsDashboard() {
             onClick={() => setTab("history")}
             className={`rounded-md px-3 py-1 text-xs font-medium transition ${
               tab === "history"
-                ? "bg-[#FB3640] text-[#000F08]"
+                ? "bg-[#FB3640] text-[#0A0A0A]"
                 : "text-[#D2D2D2] hover:text-[#E3DAC9]"
             }`}
           >
@@ -117,14 +118,7 @@ export function AlertsDashboard() {
         ) : null}
 
         {loading ? (
-          <div className="space-y-3" aria-label="Loading alerts">
-            {[0, 1].map((i) => (
-              <div
-                key={i}
-                className="h-32 animate-pulse rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1B1B1B]/70"
-              />
-            ))}
-          </div>
+          <PageLoader compact label="Loading alerts…" />
         ) : error ? (
           <div className="rounded-[var(--radius-card)] border border-[#FB3640]/25 bg-[#FB3640]/5 p-5 text-sm text-[#FB3640]">
             {error}

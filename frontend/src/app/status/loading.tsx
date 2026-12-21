@@ -1,5 +1,5 @@
-import { BrandedLoader } from "@/components/ui/Skeleton";
+import { PageLoader } from "@/components/ui/PageLoader";
 
 export default function StatusLoading() {
-  return <BrandedLoader label="Checking backend, database, and RAG subsystem health…" />;
+  return <PageLoader label="Checking backend, database, and RAG subsystem health…" />;
 }

@@ -1,5 +1,5 @@
-import { BrandedLoader } from "@/components/ui/Skeleton";
+import { PageLoader } from "@/components/ui/PageLoader";
 
 export default function KnowledgeLoading() {
-  return <BrandedLoader label="Loading Knowledge Base and upload queue…" />;
+  return <PageLoader label="Loading Knowledge Base and upload queue…" />;
 }
