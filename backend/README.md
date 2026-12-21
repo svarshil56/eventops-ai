@@ -1,44 +1,36 @@
-# EventOps AI — Backend
+# SAARTHI Backend
 
-FastAPI backend powering the EventOps AI intelligence layer.
+FastAPI service for event-document RAG, live read-only SQL intelligence, and alert workflows.
 
-## Phase 0 Scope
+## Current components
 
-- Application factory (`app/main.py`)
-- Environment-based settings with Pydantic validation (`app/core/config.py`)
-- Structured JSON/console logging (`app/core/logging.py`)
-- Centralized exception handlers (`app/core/exceptions.py`)
-- Health check endpoint (`GET /health`)
-- Pytest unit tests for health and configuration
+- `app/api/` — health, RAG search/ask/ingestion/uploads, intelligence, assistant, and alert routes.
+- `app/rag/` — ingestion, chunking, Gemini embeddings, Qdrant vector storage, BM25/RRF hybrid retrieval, citations, abstention, and evaluation.
+- `app/intelligence/` — deterministic routing and parameterized SQL query registry.
+- `app/database/` — read-only Neon PostgreSQL executor.
+- `app/orchestration/` — a small source-linked public-festival catalogue plus unified query routing and response composition. Detailed rules and organizer/core-member directory questions route to document RAG.
+- `app/rag/chunking/` — section-aware chunking is used by the shared ingestion service and generic CLI; re-ingest existing documents to apply changed chunk boundaries.
+- `app/alerts/` — threshold rule, lifecycle, in-memory repository, and single-process scheduler implementation.
+- `app/core/` — configuration, optional Clerk JWT verification, logging, retries, and exception handling.
 
-## Planned Modules (Added Incrementally)
+Qdrant and Gemini are the configured RAG defaults. Pinecone, Sentence Transformers, and Hugging Face remain optional adapters. Alerts are not persisted to Neon; live capacity is unavailable until an authoritative capacity field/source exists.
 
-| Module | Phase | Purpose |
-|---|---|---|
-| `app/database/` | Phase 1 & 5 | Neon PostgreSQL read-only connection, models, repositories |
-| `app/rag/` | Phase 2–4 | Ingestion, chunking, embeddings, Pinecone store, BM25, RRF, reranking, generation, evaluation |
-| `app/intelligence/` | Phase 5 | Query routing, predefined parameterized SQL tools, response builder |
-| `app/alerts/` | Phase 6 | Capacity threshold rules, alert engine, deduplication, scheduler, repository |
+## Local setup
 
-## Local Setup
-
-```bash
-cd backend
+```powershell
 python -m venv .venv
-
-# Windows PowerShell
 .\.venv\Scripts\Activate.ps1
-
-# macOS / Linux
-source .venv/bin/activate
-
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-## Testing & Linting
+Configure `.env` in the repository root for live providers. For a deterministic local experience without external services, run `scripts/start_demo.ps1` from the repository root.
 
-```bash
+## Validation
+
+```powershell
 pytest
-ruff check .
+ruff check . ..\scripts
 ```
+
+See [../docs/API_CONTRACT.md](../docs/API_CONTRACT.md), [../docs/RAG_PIPELINE.md](../docs/RAG_PIPELINE.md), and [../docs/INTEGRATION_VERIFICATION.md](../docs/INTEGRATION_VERIFICATION.md) for API, ingestion, and integration details.

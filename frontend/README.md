@@ -1,33 +1,44 @@
-# EventOps AI — Frontend
+# SAARTHI Frontend
 
-Next.js (App Router) + TypeScript + Tailwind CSS frontend for EventOps AI.
+Next.js 15 App Router frontend built with TypeScript, Tailwind CSS, and Clerk integration.
 
-## Phase 0 Scope
+## Routes
 
-- Clean App Router layout and starter status dashboard page (`src/app/page.tsx`)
-- Typed API service client for the backend health endpoint (`src/services/health.ts`)
-- Environment configuration helper (`src/lib/env.ts`)
-- Shared health response types (`src/types/health.ts`)
+| Route | Purpose |
+|---|---|
+| `/` | Public SAARTHI landing page |
+| `/overview` | Redirects to the festival dashboard |
+| `/chat` | SAARTHI festival assistant |
+| `/knowledge`, `/intelligence`, `/alerts`, `/status` | Redirect to the festival dashboard |
+| `/sign-in`, `/sign-up` | Clerk authentication pages when configured |
 
-## Planned Features (Added Incrementally in Phase 7)
+The dashboard uses the official i.FEST About page and the official 2026 teaser. Update `src/components/FestivalDashboard.tsx` when the next edition is announced.
 
-- Document-grounded RAG chat interface with inline source citations
-- Live database metrics view separated clearly from document-derived answers
-- Proactive registration capacity alerts panel
+## Local development
 
-## Local Setup
-
-```bash
-cd frontend
+```powershell
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Set `NEXT_PUBLIC_API_URL` to a browser-reachable backend URL. Clerk UI protection is enabled when `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is configured, except in explicit demo mode. Configure the backend Clerk settings as well to protect API routes.
+
+In production and staging, operational API routes require a verified administrator role of `admin` or `org:admin` in the Clerk token. Configure the role claim in Clerk before granting operator access.
+
+## Production and search indexing
+
+Set `SITE_URL` to the final public HTTPS origin before running `npm run build`. The landing page is indexable only in a production build with a valid HTTPS site origin. Without one, the site emits noindex and blocks crawlers. Workspace routes remain noindex and are excluded from the sitemap.
+
+Set `NEXT_PUBLIC_API_URL` to the public HTTPS API origin and configure production Clerk keys for the frontend. Configure `APP_ENV=production`, `CLERK_AUTH_ENABLED=true`, `CLERK_JWKS_URL`, `CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`, and the allowed CORS origins on the backend. Keep demo mode disabled on both services. Production workspace access fails closed when authentication is unconfigured.
+
+After deployment, check `/`, `/robots.txt`, and `/sitemap.xml` on the public domain. Submit the sitemap in Google Search Console after verifying the domain. Configure HTTPS and environment secrets in your hosting platform. Rebuild after changing public environment variables or the site origin.
 
 ## Scripts
 
-- `npm run dev` — Start development server
-- `npm run build` — Production build check
-- `npm run lint` — ESLint check
-- `npm run typecheck` — TypeScript type check
+- `npm run dev` — Start the development server.
+- `npm run build` — Create a production build.
+- `npm run start` — Serve a production build.
+- `npm run lint` — Run ESLint.
+- `npm run typecheck` — Run `tsc --noEmit`.
+
+These are available validation commands, not a claim that the current worktree has passed them; see the repository CI workflow for the latest results.
