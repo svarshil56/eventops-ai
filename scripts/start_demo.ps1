@@ -1,4 +1,4 @@
-﻿# EventOps AI — Local Demo Launcher (Windows PowerShell)
+# EventOps AI — Local Demo Launcher (Windows PowerShell)
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")

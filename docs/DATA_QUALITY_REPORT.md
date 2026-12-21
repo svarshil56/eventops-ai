@@ -53,8 +53,9 @@ No participant PII was accessed or recorded.
   - `16_chess64.pdf` (2 pages)
   - `17_i_ohunt.pdf` (2 pages)
   - `21_i_relay.pdf` (3 pages)
-- **Drive folder link (manual download needed):** **1**
-  - `i.Ride` (`event_id = 31`): `https://drive.google.com/drive/folders/1X-AlqJg0TOU1gHhKVyNGlKLJDm_xJBWS`
+- **Master Google Drive folder containing all event rulebooks:**
+  - https://drive.google.com/drive/folders/1X-AlqJg0TOU1gHhKVyNGlKLJDm_xJBWS
+  - *(Also linked directly on `i.Ride`, `event_id = 31` — can be used to source missing rulebooks for `I.Bot`, `i.Maze`, `Open Box`, `CarbonQuest`, and `SolarSprint`.)*
 - **Active events with `NULL` rulebook URL:** **6**
   - `I.Bot` (`24`), `i.Maze` (`42`), `i.Maze` (`44`), `Open Box` (`45`), `CarbonQuest` (`48`), `SolarSprint` (`49`).
 - **Event metadata linkage note:** `extract_documents.py` wrote `event_id: null` in `manifest.json`; the next ingestion step should attach `event_id` and `event_name` from the filename prefix (`<event_id>_<slug>.pdf`) and Neon lookup before Pinecone upsert.

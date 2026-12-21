@@ -59,3 +59,7 @@ desktop.ini
 # Logs
 *.log
 logs/
+
+#data
+*Rulebook
+IFEST_2026_RAG_KNOWLEDGE_BASE.md
