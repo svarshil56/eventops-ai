@@ -2,6 +2,7 @@
 
 from fastapi.testclient import TestClient
 
+from app.core.auth import AuthenticatedUser, require_auth
 from app.core.config import Settings, get_settings
 from app.main import create_app
 
@@ -25,6 +26,9 @@ def test_rag_health_endpoint_reports_unconfigured_pinecone() -> None:
 
 def test_rag_ingest_requires_admin_key_when_configured() -> None:
     app = create_app()
+    app.dependency_overrides[require_auth] = lambda: AuthenticatedUser(
+        user_id="test-admin", role="admin"
+    )
     app.dependency_overrides[get_settings] = lambda: Settings(
         _env_file=None,
         app_env="production",

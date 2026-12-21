@@ -1,10 +1,10 @@
-"""API routes for EventOps AI proactive registration capacity alerts."""
+"""API routes for SAARTHI proactive registration capacity alerts."""
 
 from __future__ import annotations
 
 import secrets
 
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app.alerts.models import AlertRecord, AlertStatus
 from app.alerts.repository import AlertNotFoundError, InvalidAlertTransitionError
@@ -20,9 +20,11 @@ from app.alerts.service import (
     get_monitoring_scheduler,
 )
 from app.api.dependencies import SettingsDep
-from app.core.auth import CurrentUserDep
+from app.core.auth import CurrentUserDep, OperatorDep, require_operator
 
-router = APIRouter(prefix="/api/alerts", tags=["alerts"])
+router = APIRouter(
+    prefix="/api/alerts", tags=["alerts"], dependencies=[Depends(require_operator)]
+)
 
 
 def _to_schema(alert: AlertRecord) -> AlertSchema:
@@ -88,7 +90,7 @@ def _verify_admin_access(settings: SettingsDep, x_admin_api_key: str | None) -> 
 
 
 @router.get("/health", response_model=AlertsHealthResponse, summary="Alert subsystem health")
-def alerts_health(settings: SettingsDep) -> AlertsHealthResponse:
+def alerts_health(settings: SettingsDep, _user: OperatorDep) -> AlertsHealthResponse:
     repo = _active_repo(settings)
     scheduler = get_monitoring_scheduler()
     engine = _active_engine(settings)

@@ -1,4 +1,4 @@
-"""Clerk JWT authentication and FastAPI dependency guards for EventOps AI."""
+"""Clerk JWT authentication and FastAPI dependency guards for SAARTHI."""
 
 from __future__ import annotations
 
@@ -142,6 +142,11 @@ def require_auth(
         return AuthenticatedUser(user_id="demo-user", auth_method="demo_mode")
 
     if not settings.is_clerk_enforced:
+        if settings.app_env in {"production", "staging"}:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Authentication is not configured.",
+            )
         return AuthenticatedUser(user_id="local-dev", auth_method="unconfigured_dev")
 
     token = extract_bearer_token(authorization)
@@ -156,3 +161,17 @@ def require_auth(
 
 
 CurrentUserDep = Annotated[AuthenticatedUser, Depends(require_auth)]
+
+
+def require_operator(user: CurrentUserDep, settings: SettingsDep) -> AuthenticatedUser:
+    """Restrict operational diagnostics to administrators in deployed environments."""
+    if (
+        settings.app_env in {"production", "staging"}
+        and not settings.demo_mode
+        and user.role not in {"admin", "org:admin"}
+    ):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")
+    return user
+
+
+OperatorDep = Annotated[AuthenticatedUser, Depends(require_operator)]

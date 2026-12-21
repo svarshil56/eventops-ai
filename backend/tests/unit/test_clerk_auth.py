@@ -11,7 +11,13 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from app.core.auth import extract_bearer_token, require_auth, verify_clerk_token
+from app.core.auth import (
+    AuthenticatedUser,
+    extract_bearer_token,
+    require_auth,
+    require_operator,
+    verify_clerk_token,
+)
 from app.core.config import Settings, get_settings
 from app.main import create_app
 
@@ -123,6 +129,29 @@ def test_require_auth_demo_bypass_and_fail_closed_when_misconfigured() -> None:
     with pytest.raises(HTTPException) as exc:
         require_auth(misconfigured, authorization="Bearer fake.token.value")
     assert exc.value.status_code == 503
+
+
+@pytest.mark.parametrize("environment", ["production", "staging"])
+def test_unconfigured_auth_fails_closed_in_deployed_environments(environment: str) -> None:
+    settings = Settings(
+        _env_file=None,
+        app_env=environment,
+        clerk_auth_enabled=False,
+        clerk_jwks_url=None,
+    )
+    with pytest.raises(HTTPException) as exc:
+        require_auth(settings, authorization=None)
+    assert exc.value.status_code == 503
+
+
+def test_diagnostics_require_admin_in_production() -> None:
+    settings = Settings(_env_file=None, app_env="production", demo_mode=False)
+    user = AuthenticatedUser(user_id="participant")
+    with pytest.raises(HTTPException) as exc:
+        require_operator(user, settings)
+    assert exc.value.status_code == 403
+    admin = AuthenticatedUser(user_id="organiser", role="org:admin")
+    assert require_operator(admin, settings) == admin
 
 
 def test_protected_routes_return_401_when_clerk_enabled_and_token_missing() -> None:

@@ -6,10 +6,10 @@ import secrets
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app.api.dependencies import SettingsDep
-from app.core.auth import CurrentUserDep
+from app.core.auth import CurrentUserDep, OperatorDep, require_operator
 from app.rag.embeddings.base import EmbeddingError
 from app.rag.generation.base import LLMProviderError
 from app.rag.ingestion.loaders import DocumentLoadError
@@ -35,7 +35,7 @@ from app.schemas.rag import (
     RagSearchResultItem,
 )
 
-router = APIRouter(prefix="/api/rag", tags=["rag"])
+router = APIRouter(prefix="/api/rag", tags=["rag"], dependencies=[Depends(require_operator)])
 
 
 def _verify_ingest_access(
@@ -72,7 +72,7 @@ def _resolve_allowed_ingest_path(requested: str, allowed_root_str: str) -> Path:
 
 
 @router.get("/health", response_model=RagHealthResponse, summary="RAG component health check")
-def rag_health(settings: SettingsDep) -> RagHealthResponse:
+def rag_health(settings: SettingsDep, _user: OperatorDep) -> RagHealthResponse:
     """Report availability of the embedding model and active vector store without secrets."""
     embedder = build_embedder(settings)
     embedding_available = embedder.is_available()

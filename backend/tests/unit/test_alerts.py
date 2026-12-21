@@ -166,6 +166,8 @@ def test_scheduler_prevents_overlapping_execution() -> None:
 
 
 def test_alerts_api_endpoints_and_auth() -> None:
+    from app.core.auth import AuthenticatedUser, require_auth
+
     repo = InMemoryAlertRepository()
     engine = AlertEngine(repository=repo, sql_tools=None)
     engine.evaluate_event_rows(
@@ -175,6 +177,9 @@ def test_alerts_api_endpoints_and_auth() -> None:
 
     get_alert_repository.cache_clear()
     app = create_app()
+    app.dependency_overrides[require_auth] = lambda: AuthenticatedUser(
+        user_id="test-admin", role="admin"
+    )
     app.dependency_overrides[get_settings] = lambda: Settings(
         _env_file=None,
         app_env="production",

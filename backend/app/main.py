@@ -1,4 +1,4 @@
-"""FastAPI application entry point for EventOps AI."""
+"""FastAPI application entry point for SAARTHI."""
 
 import logging
 import time
@@ -22,9 +22,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Application startup and shutdown lifecycle."""
     settings = get_settings()
     configure_logging(debug=settings.app_debug)
-    logger.info("Starting EventOps AI backend: %s", settings.safe_summary())
+    logger.info("Starting SAARTHI backend: %s", settings.safe_summary())
     yield
-    logger.info("Shutting down EventOps AI backend")
+    logger.info("Shutting down SAARTHI backend")
 
 
 def create_app() -> FastAPI:
@@ -36,6 +36,9 @@ def create_app() -> FastAPI:
         description="Event intelligence layer for RAG, live SQL metrics, and proactive alerts.",
         debug=settings.app_debug,
         lifespan=lifespan,
+        docs_url=None if settings.app_env in {"production", "staging"} else "/docs",
+        redoc_url=None if settings.app_env in {"production", "staging"} else "/redoc",
+        openapi_url=None if settings.app_env in {"production", "staging"} else "/openapi.json",
     )
 
     app.add_middleware(

@@ -7,11 +7,20 @@ import secrets
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, File, Header, HTTPException, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Header,
+    HTTPException,
+    UploadFile,
+    status,
+)
 from pydantic import BaseModel
 
 from app.api.dependencies import SettingsDep
-from app.core.auth import CurrentUserDep
+from app.core.auth import CurrentUserDep, require_operator
 from app.core.config import Settings
 from app.rag.ingestion.jobs import (
     UploadJob,
@@ -25,7 +34,9 @@ from app.rag.vector_store.base import VectorStoreError
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/rag", tags=["rag-uploads"])
+router = APIRouter(
+    prefix="/api/rag", tags=["rag-uploads"], dependencies=[Depends(require_operator)]
+)
 
 
 class UploadJobSchema(BaseModel):
