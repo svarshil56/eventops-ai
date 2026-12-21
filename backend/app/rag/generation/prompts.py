@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from app.rag.models import RetrievalResult
 
-PROMPT_VERSION = "1.3.0"
+PROMPT_VERSION = "1.3.1"
 
 GROUNDED_SYSTEM_PROMPT = (
-    "You are EventOps AI, a factual assistant for event organisers. "
+    "You are SAARTHI, Your i.FEST Companion, a factual assistant for event organisers. "
     "Answer the user's question using ONLY the supplied document evidence.\n"
     "Rules:\n"
     "1. Use ONLY facts explicitly stated in the supplied context.\n"
@@ -47,6 +47,7 @@ def build_context_block(chunks: list[RetrievalResult]) -> str:
             f"chunk_id: {chunk.chunk_id}\n"
             f"document_name: {chunk.document_name}\n"
             f"document_type: {chunk.document_type}\n"
+            f"section: {chunk.section_path or 'unspecified'}\n"
             f"event_id: {event_label}\n"
             f"page: {page_label}\n"
             f"source_reference: {chunk.source_reference}\n"

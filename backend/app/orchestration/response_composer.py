@@ -77,18 +77,23 @@ def _summarize_sql(
     if not rows:
         if md is not None:
             return f"No active events are scheduled on {md[1]} {month_names[md[0]]}."
-        return "Live database information: No matching records found."
+        return "No matching festival information was found."
 
     first = rows[0]
+    if "participant_count" in first:
+        return (
+            f"There are **{first['participant_count']} unique registered participants** "
+            "across event registrations. This is a registration count, not an attendance count."
+        )
     if "registration_count" in first and len(rows) == 1:
         name = first.get("event_name", "the event")
         count = first["registration_count"]
         if "utilisation_pct" in first and first.get("capacity") is not None:
             return (
-                f"Live database information: {name} has {count} registrations / "
+                f"{name} has {count} registrations / "
                 f"{first['capacity']} capacity ({first['utilisation_pct']}% utilisation)."
             )
-        return f"Live database information: {name} currently has {count} registration(s)."
+        return f"{name} currently has {count} registration(s)."
 
     if "venue" in first and ("event_date" in first or "start_time" in first):
         header = (
@@ -104,7 +109,7 @@ def _summarize_sql(
             lines.append(f"- **{name}** — {venue} ({date_str})")
         return "\n".join(lines)
 
-    return f"Live database information: Retrieved {len(rows)} record(s)."
+    return f"Found {len(rows)} matching festival result(s)."
 
 
 def _summarize_alerts(alerts: list[AlertRecord]) -> str:
@@ -140,8 +145,8 @@ def compose_assistant_response(
             request_id=request_id,
             intent=plan.intent.value,
             answer=(
-                "I can only help with event documents/policies, live registration and capacity "
-                "metrics, and proactive capacity alerts."
+                "I can help with i.FEST events, rules, schedules and registration information. "
+                "Try asking about a competition or a specific event."
             ),
             status="unsupported",
             sources={},
@@ -231,7 +236,7 @@ def compose_assistant_response(
 
     if succeeded_count == 0:
         status = "unavailable"
-        answer = "Required EventOps AI data sources are currently unavailable."
+        answer = "Festival information is currently unavailable. Please try again later."
     elif succeeded_count < planned_count:
         status = "partial"
         answer = " ".join(sections)

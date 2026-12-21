@@ -1,4 +1,4 @@
-"""Pydantic schemas for the unified EventOps AI assistant and system status endpoints."""
+"""Pydantic schemas for the unified SAARTHI assistant and system status endpoints."""
 
 from typing import Any
 

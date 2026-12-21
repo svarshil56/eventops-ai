@@ -8,6 +8,7 @@ from enum import StrEnum
 
 from app.intelligence.query_registry import QueryName
 from app.intelligence.validators import contains_sql_injection_pattern
+from app.orchestration.festival_knowledge import normalize_question
 
 
 class RouteType(StrEnum):
@@ -287,10 +288,42 @@ def route_question(question: str) -> RoutingDecision:
         )
 
     lowered = text.lower()
+    normalized = normalize_question(text)
     has_date = extract_month_day(lowered) is not None
     has_doc = any(kw in lowered for kw in _DOC_KEYWORDS)
     has_db = has_date or any(kw in lowered for kw in _DB_KEYWORDS)
     event_name = extract_event_name(text)
+
+    if (
+        any(word in normalized.split() for word in ("people", "students"))
+        and not event_name
+        and not any(phrase in normalized for phrase in (
+            "registered", "registration", "i fest", "ifest", "event", "participant",
+        ))
+    ):
+        return RoutingDecision(
+            route=RouteType.UNSUPPORTED,
+            reason="The question does not identify a festival registration context.",
+        )
+
+    if any(word in normalized.split() for word in ("participants", "people", "students")) and any(
+        word in normalized.split() for word in ("count", "total", "live", "many", "registered")
+    ):
+        asks_for_rules = any(
+            kw in lowered for kw in (
+                "rule", "policy", "policies", "eligibility", "guideline",
+                "team size", "requirements", "allowed",
+            )
+        )
+        return RoutingDecision(
+            route=RouteType.COMBINED if asks_for_rules else RouteType.DATABASE,
+            sql_query=(
+                QueryName.EVENT_REGISTRATION_COUNT
+                if event_name else QueryName.TOTAL_REGISTERED_PARTICIPANTS
+            ),
+            event_name=event_name,
+            reason="Question asks for registered participant counts.",
+        )
 
     if has_db and has_doc:
         # Don't accidentally combine when user only asks "what is the schedule for X"

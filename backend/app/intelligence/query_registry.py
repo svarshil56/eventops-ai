@@ -1,4 +1,4 @@
-"""Allowlisted, parameterized SQL query registry (EventOps AI Phase 5).
+"""Allowlisted, parameterized SQL query registry (SAARTHI Phase 5).
 
 Validated against live Neon PostgreSQL 18.7 (read-only, zero PII):
 - Events table: `public.event` (PK `event_id bigint`, name `event_name`, soft-delete `is_deleted`)
@@ -24,6 +24,7 @@ class QueryName(StrEnum):
     EVENT_CAPACITY_UTILISATION = "event_capacity_utilisation"
     HIGHEST_REGISTRATION_EVENT = "highest_registration_event"
     EVENT_SCHEDULE_AND_VENUE = "event_schedule_and_venue"
+    TOTAL_REGISTERED_PARTICIPANTS = "total_registered_participants"
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,20 @@ class RegisteredQuery:
 
 
 QUERY_REGISTRY: dict[QueryName, RegisteredQuery] = {
+    QueryName.TOTAL_REGISTERED_PARTICIPANTS: RegisteredQuery(
+        name=QueryName.TOTAL_REGISTERED_PARTICIPANTS,
+        description="Count distinct registered participant emails without returning personal data.",
+        sql_template=(
+            "SELECT COUNT(DISTINCT NULLIF(LOWER(TRIM(user_email)), '')) AS participant_count "
+            "FROM public.user_event_registrations"
+        ),
+        expected_columns=("participant_count",),
+        metric_definition=(
+            "Distinct non-empty normalized email addresses in event registrations. "
+            "This measures registered participants, not physical attendance."
+        ),
+        schema_validated=True,
+    ),
     QueryName.EVENT_OVERVIEW: RegisteredQuery(
         name=QueryName.EVENT_OVERVIEW,
         description="List non-PII active event metadata (ID, name, date, venue, capacity=NULL).",

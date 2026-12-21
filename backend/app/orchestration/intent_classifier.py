@@ -11,7 +11,7 @@ from app.intelligence.query_router import RouteType, extract_event_name, route_q
 
 
 class AssistantIntent(StrEnum):
-    """Top-level intents routed by the unified EventOps AI orchestrator."""
+    """Top-level intents routed by the unified SAARTHI orchestrator."""
 
     DOCUMENT_QUERY = "DOCUMENT_QUERY"
     DATABASE_QUERY = "DATABASE_QUERY"

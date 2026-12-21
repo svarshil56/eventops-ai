@@ -1,1 +1,1 @@
-"""Unified EventOps AI orchestration layer coordinating RAG, SQL, and Alerts."""
+"""Unified SAARTHI orchestration layer coordinating RAG, SQL, and Alerts."""

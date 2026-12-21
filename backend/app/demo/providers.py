@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from app.database.connection import assert_readonly_sql
+from app.database.connection import DatabaseError, assert_readonly_sql
 from app.rag.generation.base import LLMRequest, LLMResponse
 
 _WORD_RE = re.compile(r"[a-z0-9]+")
@@ -132,6 +132,8 @@ class DemoReadOnlyExecutor:
             rows = [r for r in rows if str(r.get("event_name", "")).lower() == lowered]
 
         sql_upper = sql.upper()
+        if "AS PARTICIPANT_COUNT" in sql_upper:
+            raise DatabaseError("Unique participant counts are unavailable in the sample data.")
         if "UTILISATION_PCT" in sql_upper:
             result = []
             for r in rows:

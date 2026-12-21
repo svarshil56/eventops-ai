@@ -1,4 +1,4 @@
-"""Central EventOps AI orchestrator coordinating SQL, RAG, and Alert subsystems."""
+"""Central SAARTHI orchestrator coordinating SQL, RAG, and Alert subsystems."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from app.intelligence.sql_tools import (
     build_sql_unavailable_message,
 )
 from app.orchestration.execution_plan import build_execution_plan
+from app.orchestration.festival_knowledge import answer_festival_question, contextualize_question
 from app.orchestration.intent_classifier import classify_intent
 from app.orchestration.response_composer import OrchestratedResponse, compose_assistant_response
 from app.rag.embeddings.base import EmbeddingError
@@ -65,8 +66,26 @@ class EventOpsOrchestrator:
         latencies: dict[str, float] = {}
 
         bounded_ctx = (context_messages or [])[-MAX_CONTEXT_MESSAGES:]
+        effective_question = contextualize_question(question, bounded_ctx)
+        festival_answer = answer_festival_question(effective_question, bounded_ctx)
+        if festival_answer:
+            return OrchestratedResponse(
+                request_id=req_id,
+                intent="FESTIVAL_QUERY",
+                answer=festival_answer.text,
+                status="success",
+                sources={
+                    "festival": {
+                        "references": [
+                            {"title": title, "url": url}
+                            for title, url in festival_answer.references
+                        ]
+                    }
+                },
+                execution={},
+            )
         cls_start = time.perf_counter()
-        intent_result = classify_intent(question, context_messages=bounded_ctx)
+        intent_result = classify_intent(effective_question, context_messages=bounded_ctx)
         latencies["intent_classification"] = round((time.perf_counter() - cls_start) * 1000, 2)
         plan = build_execution_plan(intent_result)
 
@@ -101,10 +120,15 @@ class EventOpsOrchestrator:
             else:
                 try:
                     rag_executed = True
+                    retrieval_question = effective_question
+                    if intent_result.resolved_from_context and intent_result.event_name:
+                        retrieval_question = (
+                            f"{effective_question} (Event: {intent_result.event_name})"
+                        )
                     chunks = self._retriever.search(
-                        question, top_k=top_k, document_type=document_type
+                        retrieval_question, top_k=top_k, document_type=document_type
                     )
-                    rag_answer = self._answer_generator.generate_answer(question, chunks)
+                    rag_answer = self._answer_generator.generate_answer(retrieval_question, chunks)
                 except (EmbeddingError, VectorStoreError, LLMProviderError) as exc:
                     logger.warning("RAG subsystem failed during orchestration: %s", exc)
                     rag_error = "Document knowledge base is currently unavailable."
