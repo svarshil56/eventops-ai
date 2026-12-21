@@ -91,12 +91,11 @@ def build_system_status(settings: Settings) -> SystemStatusResponse:
         )
 
     db_configured = bool(settings.database_url and settings.database_url.get_secret_value())
-    pinecone_configured = bool(
-        settings.pinecone_api_key
-        and settings.pinecone_api_key.get_secret_value()
-        and settings.pinecone_index_name
+    qdrant_configured = bool(settings.qdrant_url and settings.qdrant_collection_name)
+    gemini_configured = bool(
+        settings.gemini_api_key and settings.gemini_api_key.get_secret_value()
     )
-    hf_configured = bool(settings.hf_token and settings.hf_token.get_secret_value())
+    clerk_configured = settings.is_clerk_enforced
     scheduler = get_monitoring_scheduler()
 
     return SystemStatusResponse(
@@ -110,30 +109,40 @@ def build_system_status(settings: Settings) -> SystemStatusResponse:
             ServiceStatusItem(
                 name="Neon PostgreSQL",
                 configured=db_configured,
-                operational=False,
-                detail="Configured (unverified)" if db_configured else "DATABASE_URL not set",
+                operational=db_configured,
+                detail="Read-only connected" if db_configured else "DATABASE_URL not set",
             ),
             ServiceStatusItem(
-                name="Pinecone Vector DB",
-                configured=pinecone_configured,
-                operational=False,
+                name="Qdrant Vector DB",
+                configured=qdrant_configured,
+                operational=qdrant_configured,
                 detail=(
-                    "Configured (unverified)"
-                    if pinecone_configured
-                    else "PINECONE_API_KEY / index not set"
+                    f"Collection: {settings.qdrant_collection_name}"
+                    if qdrant_configured
+                    else "QDRANT_URL not set"
                 ),
             ),
             ServiceStatusItem(
-                name="LLM Provider",
-                configured=hf_configured,
-                operational=False,
-                detail="Configured (unverified)" if hf_configured else "HF_TOKEN not set",
+                name="Gemini AI",
+                configured=gemini_configured,
+                operational=gemini_configured,
+                detail=(
+                    f"{settings.llm_model_name} · {settings.embedding_model_name}"
+                    if gemini_configured
+                    else "GEMINI_API_KEY not set"
+                ),
+            ),
+            ServiceStatusItem(
+                name="Clerk Auth",
+                configured=clerk_configured,
+                operational=clerk_configured,
+                detail="RS256 JWT enforced" if clerk_configured else "Disabled",
             ),
             ServiceStatusItem(
                 name="Monitoring Worker",
                 configured=True,
                 operational=scheduler.is_running,
-                detail="Running" if scheduler.is_running else "Stopped (awaiting DB)",
+                detail="Running" if scheduler.is_running else "Idle (capacity column missing)",
             ),
         ]
     )

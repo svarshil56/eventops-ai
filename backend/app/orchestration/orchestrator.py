@@ -135,6 +135,7 @@ class EventOpsOrchestrator:
             database_executed=db_executed,
             rag_executed=rag_executed,
             alerts_executed=alerts_executed,
+            question=question,
         )
         logger.info(
             "Orchestrated query: intent=%s status=%s db=%s rag=%s alerts=%s total_ms=%.2f",

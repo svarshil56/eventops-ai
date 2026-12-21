@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.alerts.models import AlertRecord
+from app.intelligence.query_router import extract_month_day
 from app.intelligence.sql_tools import SQLToolResult
 from app.orchestration.execution_plan import ExecutionPlan
 from app.orchestration.intent_classifier import AssistantIntent
@@ -26,11 +27,60 @@ class OrchestratedResponse:
     warnings: list[str] = field(default_factory=list)
 
 
-def _summarize_sql(sql_result: SQLToolResult) -> str:
-    if not sql_result.rows:
+def _filter_rows_by_date(
+    rows: list[dict[str, Any]],
+    question: str | None,
+) -> tuple[list[dict[str, Any]], tuple[int, int] | None]:
+    """Filter schedule rows by a requested month/day (e.g. '23rd Oct') when present."""
+    if not question:
+        return rows, None
+    md = extract_month_day(question)
+    if md is None:
+        return rows, None
+    month, day = md
+    token = f"-{month:02d}-{day:02d}"
+    matched = [
+        r
+        for r in rows
+        if token in str(r.get("event_date") or "") or token in str(r.get("start_time") or "")
+    ]
+    return matched, md
+
+
+def _format_event_date(raw: Any) -> str:
+    text = str(raw or "").strip()
+    if len(text) >= 10 and text[4] == "-" and text[7] == "-":
+        return text[:10]
+    return text or "TBA"
+
+
+def _summarize_sql(
+    sql_result: SQLToolResult,
+    rows: list[dict[str, Any]],
+    md: tuple[int, int] | None,
+) -> str:
+    month_names = (
+        "",
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+    )
+    if not rows:
+        if md is not None:
+            return f"No active events are scheduled on {md[1]} {month_names[md[0]]}."
         return "Live database information: No matching records found."
-    first = sql_result.rows[0]
-    if "registration_count" in first and len(sql_result.rows) == 1:
+
+    first = rows[0]
+    if "registration_count" in first and len(rows) == 1:
         name = first.get("event_name", "the event")
         count = first["registration_count"]
         if "utilisation_pct" in first and first.get("capacity") is not None:
@@ -39,7 +89,22 @@ def _summarize_sql(sql_result: SQLToolResult) -> str:
                 f"{first['capacity']} capacity ({first['utilisation_pct']}% utilisation)."
             )
         return f"Live database information: {name} currently has {count} registration(s)."
-    return f"Live database information: Retrieved {len(sql_result.rows)} record(s)."
+
+    if "venue" in first and ("event_date" in first or "start_time" in first):
+        header = (
+            f"Events scheduled on {md[1]} {month_names[md[0]]} ({len(rows)}):"
+            if md is not None
+            else f"Event schedule & venues ({len(rows)}):"
+        )
+        lines = [header]
+        for r in rows[:30]:
+            name = r.get("event_name", "Event")
+            venue = r.get("venue") or "TBA"
+            date_str = _format_event_date(r.get("event_date") or r.get("start_time"))
+            lines.append(f"- **{name}** — {venue} ({date_str})")
+        return "\n".join(lines)
+
+    return f"Live database information: Retrieved {len(rows)} record(s)."
 
 
 def _summarize_alerts(alerts: list[AlertRecord]) -> str:
@@ -63,6 +128,7 @@ def compose_assistant_response(
     database_executed: bool = False,
     rag_executed: bool = False,
     alerts_executed: bool = False,
+    question: str | None = None,
 ) -> OrchestratedResponse:
     """Compose unified answer keeping DB, RAG, and Alert outputs strictly attributed."""
     warnings: list[str] = []
@@ -90,11 +156,12 @@ def compose_assistant_response(
 
     if plan.execute_database:
         if sql_result is not None:
-            sections.append(_summarize_sql(sql_result))
+            filtered_rows, md = _filter_rows_by_date(sql_result.rows, question)
+            sections.append(_summarize_sql(sql_result, filtered_rows, md))
             sources["database"] = {
                 "status": "success",
                 "retrieved_at": sql_result.retrieved_at,
-                "metrics": sql_result.rows,
+                "metrics": filtered_rows,
                 "schema_validated": sql_result.schema_validated,
             }
             if not sql_result.schema_validated:

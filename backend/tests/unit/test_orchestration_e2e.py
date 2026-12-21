@@ -98,6 +98,25 @@ def test_workflow_1_policy_question() -> None:
     assert "total" in resp.latencies_ms
 
 
+def test_core_member_query_routes_to_rag() -> None:
+    orch = EventOpsOrchestrator(
+        retriever=_MockRetriever([_sample_chunk()]),
+        answer_generator=_good_gen(),
+    )
+
+    for question in (
+        "senior core",
+        "Who are the senior core members?",
+        "Detail on Organizing Committee, Leadership & Staff Directory",
+        "detilas about the junior core",
+        "Give me details about the Junior Core",
+    ):
+        resp = orch.handle_query(question)
+        assert resp.intent == "DOCUMENT_QUERY"
+        assert resp.execution["rag_executed"] is True
+        assert resp.execution["database_executed"] is False
+
+
 def test_workflow_2_live_registration_question() -> None:
     tools = SQLIntelligenceTools(
         _MockExecutor([{"event_id": "s1", "event_name": "SYNAPSE", "registration_count": 435}])
@@ -216,8 +235,8 @@ def test_unified_assistant_and_system_status_api() -> None:
     svcs = {s["name"]: s for s in status_resp.json()["services"]}
     assert svcs["Backend API"]["operational"] is True
     assert svcs["Neon PostgreSQL"]["operational"] is False
-    assert svcs["Pinecone Vector DB"]["operational"] is False
-    assert svcs["LLM Provider"]["operational"] is False
+    assert svcs["Qdrant Vector DB"]["operational"] is False
+    assert svcs["Gemini AI"]["operational"] is False
 
     query_resp = client.post("/api/assistant/query", json={"question": "Tell me the weather"})
     assert query_resp.status_code == 200
