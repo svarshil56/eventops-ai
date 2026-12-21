@@ -1,5 +1,7 @@
 # Inspected Database Schema Snapshot
 
+> Historical schema metadata dump; it is not refreshed automatically or a live database view. Re-run `scripts/database/inspect_schema.py` after schema changes. This file lists column names/types, including names of PII-bearing columns, but contains no participant field values.
+
 Total tables/views discovered: **34**
 
 ## `public.accommodation_bookings` (BASE TABLE)

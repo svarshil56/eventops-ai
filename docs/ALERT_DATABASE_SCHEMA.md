@@ -1,8 +1,10 @@
-# Proposed EventOps AI Alert Database Schema
+# Proposed SAARTHI Alert Database Schema
 
 > **Status:** `PROPOSED DESIGN — NOT APPLIED TO PRODUCTION NEON`
+>
+> The running application currently uses `InMemoryAlertRepository`; it does not read or write this schema. Live capacity is also unavailable because the event database has no authoritative capacity source.
 
-EventOps AI alerts MUST live in a dedicated EventOps AI-owned table or schema, separate from existing event-management tables.
+SAARTHI alerts MUST live in a dedicated SAARTHI-owned table or schema, separate from existing event-management tables.
 
 ```sql
 CREATE SCHEMA IF NOT EXISTS eventops_ai;

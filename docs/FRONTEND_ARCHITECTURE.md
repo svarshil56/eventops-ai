@@ -1,16 +1,19 @@
 # Frontend Architecture
 
-Next.js 15 (App Router) + TypeScript + Tailwind CSS 4.
+Next.js 15 App Router, TypeScript, and Tailwind CSS 4.
 
-## Routes
-| Route | Rendering | Backend Integration |
+## Routes exposed by the current middleware
+
+| Route | Current behavior | Backend integration |
 |---|---|---|
-| `/` | Dynamic Server Component | `/health`, `/api/system/status`, `/api/alerts/health`, `/api/rag/health` |
-| `/chat` | Client (`ChatContainer`) | `POST /api/assistant/query` |
-| `/knowledge` | Client | `POST /api/rag/search` |
-| `/intelligence` | Client | `POST /api/intelligence/query` |
-| `/alerts` | Client (`AlertsDashboard`) | `/api/alerts/{active,history}`, `PATCH /{id}/{acknowledge,resolve}` |
-| `/status` | Dynamic Server Component | `/health`, `/api/system/status`, `/api/rag/health`, `/api/alerts/health` |
+| `/` | Public i.FEST landing/dashboard | No operational API call is required to render the landing page. |
+| `/chat` | SAARTHI assistant workspace | `POST /api/assistant/query` |
+| `/overview` | Redirects to `/` | None |
+| `/knowledge`, `/intelligence`, `/alerts`, `/status` | Redirect to `/` in middleware | Their page components and API clients remain in source, but are not exposed through these routes. |
+| `/sign-in`, `/sign-up` | Clerk pages when configured | Clerk authentication |
 
-## Shared Shell
-`AppShell` provides the persistent desktop sidebar, responsive mobile drawer, sticky header, and active-route indication across all 6 pages. `DemoBanner` renders conditionally when `NEXT_PUBLIC_DEMO_MODE=true`.
+When Clerk is configured, `/chat` is protected. In local development with Clerk unconfigured, it is available without a token; deployed production without authentication configuration fails closed. Middleware redirects the internal legacy routes regardless of Clerk configuration.
+
+## Shared shell
+
+`AppShell` is used by the assistant workspace and includes the two current navigation destinations (`/` and `/chat`). Legacy knowledge, intelligence, alerts, and status components remain in the repository but are not reachable from the current navigation. `DemoBanner` is conditional on `NEXT_PUBLIC_DEMO_MODE=true`.

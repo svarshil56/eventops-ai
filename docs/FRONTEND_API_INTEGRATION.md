@@ -1,11 +1,12 @@
 # Frontend API Integration
 
-All endpoint URLs and request timeouts (`15s` `AbortController`) are centralized in `frontend/src/lib/env.ts`.
-API calls live strictly inside `frontend/src/services/`:
-- `health.ts` — `fetchBackendHealth`, `fetchRagHealth`, `fetchAlertsHealth`
-- `assistant.ts` — `queryAssistant`, `fetchSystemStatus`
-- `rag.ts` — `searchDocuments`, `askQuestion`, `queryIntelligence`
-- `alerts.ts` — `fetchActiveAlerts`, `fetchAlertHistory`, `acknowledgeAlert`, `resolveAlert`
+The current interactive route, `/chat`, calls `POST /api/assistant/query` through `frontend/src/services/assistant.ts`. Endpoint URLs and request timeouts are centralized in `frontend/src/lib/env.ts`, and the assistant client attaches a Clerk Bearer token when one is available.
 
-## Missing Backend Endpoint Noted
-- `GET /api/rag/documents` (listing all indexed documents with chunk counts/timestamps) does not yet exist in FastAPI, so `/knowledge` exposes semantic chunk search only and clearly states this limitation.
+Other API clients and page components remain in the repository:
+
+- `health.ts` — backend, RAG, and alert health requests.
+- `rag.ts` — document search, grounded ask, and intelligence queries.
+- `alerts.ts` — alert list and lifecycle actions.
+- `contexts/UploadManagerContext.tsx` — multipart uploads with progress, cancel/retry, and upload-job polling.
+
+The current middleware redirects `/knowledge`, `/intelligence`, `/alerts`, and `/status` to `/`, so those pages and clients are not currently exposed in the frontend. The backend routes remain available to authenticated API clients. `GET /api/rag/documents` (an indexed-document catalog with chunk counts/timestamps) does not exist.

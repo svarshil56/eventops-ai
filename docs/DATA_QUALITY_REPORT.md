@@ -1,6 +1,6 @@
-# Data Quality Report (Phase 1 — Live Neon Verified)
+# Data Quality Report (Historical Live Neon and Document Snapshot)
 
-> **Status:** `VERIFIED AGAINST LIVE NEON POSTGRESQL & DOWNLOADED RULEBOOKS`
+> **Historical snapshot:** The database observations and `data/documents/rulebooks/` inventory below are retained as an audit record. They are not a current integration-status page. The live stack has since moved to Qdrant/Gemini, and the local corpus now includes a separate ignored `RuleBook/` directory; see [DATA_QUALITY_AND_LIMITATIONS.md](DATA_QUALITY_AND_LIMITATIONS.md) and [INTEGRATION_STATUS.md](INTEGRATION_STATUS.md) for current implementation notes.
 
 This report tracks verified observations only from read-only Neon PostgreSQL 18.7 queries
 and the 20 publicly accessible Google Drive rulebook PDFs downloaded into `data/documents/rulebooks/`.
@@ -15,8 +15,8 @@ No participant PII was accessed or recorded.
 | SQL query registry | **Partially Validated** | 5/6 queries validated (`EVENT_CAPACITY_UTILISATION` blocked: no capacity column) |
 | Event rulebook PDFs (`data/documents/rulebooks/`) | **20 / 21 links downloaded** | 20 direct PDFs downloaded (`failed=0`), 1 Drive folder link (`i.Ride`), 6 active events have `NULL` rulebook URL |
 | Document text extraction (`data/processed/`) | **14 / 20 text extracted** | 14 PDFs extracted cleanly; **6 PDFs are image-only (`empty_text`)** requiring OCR |
-| Pinecone Vector DB | Pending | User configuring Pinecone separately |
-| LLM / Embeddings | Pending | No `HF_TOKEN` configured yet |
+| Pinecone Vector DB | Historical / superseded | Qdrant is now the primary vector store; Pinecone remains optional legacy |
+| LLM / Embeddings | Historical / superseded | Gemini is now the configured embedding and answer-generation provider |
 
 ## 2. Database Observations (Verified Live)
 
@@ -60,10 +60,10 @@ No participant PII was accessed or recorded.
   - `I.Bot` (`24`), `i.Maze` (`42`), `i.Maze` (`44`), `Open Box` (`45`), `CarbonQuest` (`48`), `SolarSprint` (`49`).
 - **Event metadata linkage note:** `extract_documents.py` wrote `event_id: null` in `manifest.json`; the next ingestion step should attach `event_id` and `event_name` from the filename prefix (`<event_id>_<slug>.pdf`) and Neon lookup before Pinecone upsert.
 
-## 4. Remaining Action Items
+## 4. Historical Action Items (at time of this snapshot)
 
 1. Supply authoritative event capacities (spreadsheet/JSON/table) to enable live capacity-utilisation alerts.
 2. Run OCR on the 6 image-only rulebook PDFs (`02_i_clash`, `11_fizzbuzz`, `14_reverse_coding`, `16_chess64`, `17_i_ohunt`, `21_i_relay`).
 3. Manually inspect/download the `i.Ride` Google Drive folder and source rulebooks for the 6 events missing URLs.
 4. Decide whether to map the 3 `'iclash'` orphan rows to `event_id = 2` (`i.Clash`) and how to handle the 177 registrations still attached to soft-deleted `CarbonQuest` (`46`) and `SolarSprint` (`47`).
-5. Finish Pinecone setup so the 14+ extracted rulebooks can be chunked, embedded, and upserted.
+5. Historical action item: Pinecone setup was superseded by Qdrant ingestion. Use the Qdrant workflows in [RAG_PIPELINE.md](RAG_PIPELINE.md) for any current re-ingestion.

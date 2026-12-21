@@ -1,53 +1,58 @@
-# EventOps AI — Architecture
+# SAARTHI Architecture
 
-## 1. System Overview
+## System overview
 
-EventOps AI acts as a **decoupled intelligence layer** on top of an existing event-management platform. It keeps operational facts strictly grounded in **Neon PostgreSQL** and policy/rulebook knowledge strictly grounded in **Pinecone** (with an incremental hybrid RAG pipeline).
+SAARTHI is an intelligence layer over the existing i.Fest event-management platform. It combines document-grounded answers, allowlisted live database queries, and registration-capacity alerts.
 
 ```mermaid
 flowchart LR
-    Organiser["Event Organiser"] --> FE["Frontend (Next.js + TS + Tailwind)"]
-    FE -->|REST JSON| API["Backend API (FastAPI + Pydantic)"]
-
-    API --> Router["Intelligence Query Router"]
-    Router -->|Policy / FAQ| RAG["RAG Pipeline"]
-    Router -->|Live Metrics| SQL["Predefined SQL Tools (Read-Only)"]
-
-    RAG --> Embed["Sentence Transformers"]
-    RAG --> Pinecone[("Pinecone Vector DB")]
-    RAG --> BM25["BM25 + RRF + Reranker"]
-    RAG --> LLM["Hosted LLM"]
-
-    SQL --> Neon[("Neon PostgreSQL")]
-    Alerts["Alert Engine & Scheduler"] --> Neon
-    API --> Alerts
+    User["Organiser"] --> FE["Next.js 15 frontend"]
+    FE --> API["FastAPI API"]
+    API --> ORCH["Assistant orchestrator"]
+    ORCH -->|Broad public overview| CATALOG["Curated source-linked facts"]
+    ORCH -->|Detailed rules and event knowledge| RAG["Hybrid RAG"]
+    ORCH -->|Live operational metrics| SQL["Allowlisted read-only SQL"]
+    ORCH -->|Alert questions| ALERT["Alert engine"]
+    RAG --> EMB["Gemini embeddings"]
+    RAG --> QDRANT[("Qdrant")]
+    RAG --> BM25["BM25 + RRF"]
+    RAG -->     LLM["Gemini answer generation"]
+    SQL --> NEON[("Neon PostgreSQL")]
+    ALERT --> REPO["In-memory alert repository"]
 ```
 
-## 2. Core Boundaries & Principles
+## Current components
 
-| Layer | Responsibility | Strict Boundary |
+| Layer | Responsibility | Boundary |
 |---|---|---|
-| **Frontend (`frontend/`)** | UI, chat experience, citations, live metrics display, alert center | Never talks directly to Neon, Pinecone, or LLM APIs. |
-| **API (`backend/app/api/`)** | HTTP routing, request/response validation, dependency injection | Thin layer; delegates business logic to domain modules. |
-| **Core (`backend/app/core/`)** | Settings validation, structured logging, typed exceptions | No business logic; secrets are never logged. |
-| **Database (`backend/app/database/`)** | Neon PostgreSQL connection, models, repositories | Read-only access to existing operational tables; EventOps tables isolated. |
-| **RAG (`backend/app/rag/`)** | Ingestion, chunking, embeddings, Pinecone store, retrieval, reranking, generation, evaluation | Pinecone isolated in `vector_store/`; no PII in vector metadata. |
-| **Intelligence (`backend/app/intelligence/`)** | Query routing, predefined parameterized SQL tools, response assembly | Zero unrestricted LLM-generated SQL. Clear separation of SQL facts vs. doc context. |
-| **Alerts (`backend/app/alerts/`)** | Deterministic capacity threshold checks, deduplication, persistence, scheduler | Simple Python worker initially; no Celery/Redis until justified. |
+| `frontend/` | Public festival landing page and assistant chat | `/knowledge`, `/intelligence`, `/alerts`, and `/status` are redirected to `/` by middleware; their page components remain in source. |
+| `backend/app/api/` | FastAPI routes, request validation, authentication dependencies | Delegates domain work to application services. |
+| `backend/app/core/` | Settings, Clerk JWT verification, logging, retries, and exceptions | Secrets are represented as `SecretStr` and excluded from safe summaries. |
+| `backend/app/database/` | Neon connection and read-only query execution | Operational queries run in read-only transactions. |
+| `backend/app/intelligence/` | Deterministic routing and allowlisted SQL query registry | No unrestricted LLM-generated SQL. |
+| `backend/app/rag/` | Loading, section-aware chunking, embeddings, hybrid retrieval, citations, abstention, and evaluation | Qdrant is the default vector store; Pinecone remains an optional adapter. |
+| `backend/app/orchestration/` | Answers selected public overview questions from a curated source-linked catalogue, otherwise coordinates SQL, RAG, or alerts | Detailed member/rule questions remain document-grounded; subsystem failures are reported rather than silently changing sources. |
+| `backend/app/alerts/` | Threshold evaluation, deduplication, and alert lifecycle | Alert records currently use an in-memory repository; they are not persisted to Neon. |
 
-## 3. Dual Database Architecture
+## Data stores and providers
 
-1. **Neon PostgreSQL** — Authoritative source of truth for events, registrations, capacities, and EventOps AI alert records. Existing platform tables are never modified.
-2. **Pinecone** — Dedicated vector store exclusively for document chunk embeddings and minimal retrieval metadata (`document_id`, `document_name`, `event_id`, `document_type`, `page_number`, `chunk_id`).
+- **Neon PostgreSQL** is the source for event metadata and registration mappings. SQL execution is read-only and uses predefined parameterized queries. Participant email addresses are not returned by the intelligence queries.
+- **Qdrant** is the primary vector store. The configured collection defaults to `ifest_rulebooks`; the default namespace is `eventops-dev`. The application does not create or recreate an existing collection during startup.
+- **Local chunk store** (`data/processed/chunks_store.json`) holds full text for the standard ingestion pipeline and supports BM25 retrieval. The RuleBook-folder ingestion utility also writes chunk text into Qdrant payloads.
+- **Gemini** is the configured embedding and answer-generation provider. Sentence Transformers and Hugging Face adapters remain available as explicitly configured alternatives.
+- **Alerts** are kept in process memory today. A proposed Neon schema is documented separately but has not been applied.
 
-## 4. Incremental Phase Roadmap
+## Main request flows
 
-- **Phase 0**: Repository foundation (current)
-- **Phase 1**: Schema inspection & document preparation
-- **Phase 2**: Dense retrieval RAG baseline (Pinecone + Sentence Transformers)
-- **Phase 3**: Evaluation dataset + BM25 + RRF + metadata filtering + cross-encoder reranking
-- **Phase 4**: Grounded LLM generation, citations, and abstention
-- **Phase 5**: Predefined read-only SQL tools + query router
-- **Phase 6**: Proactive registration capacity alerts + scheduler
-- **Phase 7**: Frontend integration (chat, citations, metrics, alerts)
-- **Phase 8**: Integration testing, security review, performance, deployment prep
+- `POST /api/assistant/query` may answer a supported public overview directly; otherwise it classifies and coordinates RAG, SQL, or alerts.
+- `POST /api/intelligence/query` routes directly across SQL and RAG.
+- `POST /api/rag/search` returns retrieved chunks; `POST /api/rag/ask` generates a cited answer.
+- `POST /api/rag/upload` accepts a document and indexes it in a background task.
+- `/api/alerts/*` exposes alert health, history, lifecycle transitions, and manual evaluation.
+
+## Known gaps
+
+- The live event schema has no authoritative capacity field, so real capacity utilisation and alerts cannot be calculated.
+- Alert persistence is in-memory and is lost when the process restarts.
+- The generic ingestion CLI uses the configured vector store (Qdrant by default). The specialized RuleBook-folder script has separate chunk-store and Qdrant cleanup behavior documented in [RAG_PIPELINE.md](RAG_PIPELINE.md).
+- LangChain integration is not part of the current runtime path.

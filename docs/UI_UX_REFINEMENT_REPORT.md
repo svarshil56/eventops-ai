@@ -1,4 +1,6 @@
-# UI/UX Refinement Report
+# UI/UX Refinement Report (Historical)
+
+> Historical snapshot from an earlier organiser-dashboard UI pass. The current frontend exposes the public landing page and `/chat`; middleware redirects `/knowledge`, `/intelligence`, `/alerts`, and `/status` to `/`, although their page/component code remains in source. The Clerk type error is fixed; current typecheck, lint, and production build pass. Browser visual verification remains unverified.
 
 ## Improvements Implemented
 - **Visual Composition (`/`):** Replaced generic 4-card grid with an editorial command-centre hero, hairline-divided horizontal metric strip (`tabular-nums`), and asymmetric two-column status + workspace jump list.
@@ -9,4 +11,4 @@
 - **Accessibility & Craft:** Added refined `:focus-visible` rings and subtle custom scrollbars respecting `prefers-reduced-motion`.
 
 ## Honest Browser Verification Note
-Automated Chrome DevTools visual inspection could **not** attach because Chrome remote debugging (`DevToolsActivePort`) was unavailable in this environment. TypeScript checks, ESLint, and production `next build` all ran cleanly, and both dev servers remain running on `http://localhost:3000` and `http://127.0.0.1:8000` for direct inspection.
+Automated Chrome DevTools visual inspection could **not** attach because Chrome remote debugging (`DevToolsActivePort`) was unavailable at that time. The reported TypeScript, ESLint, and production-build results are historical; no claim is made here about current server processes or current validation status.

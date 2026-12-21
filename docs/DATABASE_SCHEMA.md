@@ -1,6 +1,8 @@
 # Database Schema Documentation
 
-> **Status:** `VERIFIED AGAINST LIVE NEON POSTGRESQL (READ-ONLY)`
+> **Status:** `HISTORICAL LIVE NEON SCHEMA SNAPSHOT (READ-ONLY)`
+>
+> This file records a prior schema/count inspection; it is not a live database view. Re-run `scripts/database/inspect_schema.py` and verify the query registry before relying on counts or columns.
 >
 > Verified on **PostgreSQL 18.7** (`aarch64-unknown-linux-gnu`) using a `READ ONLY`
 > transaction and aggregate/metadata-only queries. Zero participant PII was queried,
@@ -58,7 +60,7 @@
 - Read-only database connection (`SET TRANSACTION READ ONLY`) for all inspection and analytics queries.
 - No `INSERT`, `UPDATE`, `DELETE`, or DDL migrations on existing tables.
 - No participant PII printed, logged, or committed to documentation.
-- EventOps AI-owned tables (e.g., alerts) remain separate from existing platform tables.
+- SAARTHI-owned tables (e.g., alerts) remain separate from existing platform tables.
 
 ## Verified Data Quality Observations
 

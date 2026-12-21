@@ -2,7 +2,7 @@
 
 ## ADR-001: Separate Intelligence Layer Over Existing Platform
 - **Status:** Accepted
-- **Decision:** EventOps AI will not rebuild event CRUD or participant registration workflows. It operates as a separate read-only intelligence layer over the existing Neon PostgreSQL database, with dedicated tables only for EventOps AI state (e.g., alerts).
+- **Decision:** SAARTHI will not rebuild event CRUD or participant registration workflows. It operates as a separate read-only intelligence layer over the existing Neon PostgreSQL database, with dedicated tables only for SAARTHI state (e.g., alerts).
 - **Rationale:** Minimizes duplication, avoids risking live platform integrity, and keeps MVP focused.
 
 ## ADR-002: Pinecone Exclusively for Vector Storage (No pgvector)
@@ -27,12 +27,12 @@
 
 ## ADR-006: Fail-Soft Startup During Phase 0
 - **Status:** Accepted
-- **Decision:** Environment variables for external services (Neon, Pinecone, Hugging Face) are optional in Phase 0 and will become strictly validated as each corresponding phase is enabled.
-- **Rationale:** Allows running, testing, and verifying the application foundation cleanly without premature external dependencies.
+- **Decision:** External-service credentials remain optional at process startup. A route that depends on a missing provider reports an unavailable/failed subsystem rather than requiring credentials just to run the API.
+- **Rationale:** Allows local development and tests without external services while keeping provider failures explicit at request time.
 
-## ADR-007: Sentence Transformers (`all-MiniLM-L6-v2`) + Isolated Pinecone Adapter
-- **Status:** Accepted
-- **Decision:** Use `sentence-transformers/all-MiniLM-L6-v2` (384D, L2-normalized cosine) for the Phase 2 dense retrieval baseline, store full chunk text in `LocalChunkStore`, and isolate Pinecone behind a `VectorStore` protocol with an explicit provisioning script.
+## ADR-007: Sentence Transformers Baseline + Isolated Pinecone Adapter
+- **Status:** Superseded as the default configuration; adapters remain optional
+- **Decision:** The original baseline used `sentence-transformers/all-MiniLM-L6-v2` (384D, L2-normalized cosine), stored full chunk text in `LocalChunkStore`, and isolated Pinecone behind a `VectorStore` protocol with explicit provisioning.
 - **Rationale:** Delivers a fast, reproducible, low-cost dense baseline while keeping unit tests fast and credential-free via `InMemoryVectorStore`. Explicit provisioning prevents accidental destructive index operations on startup.
 
 ## ADR-008: Pure-Python Okapi BM25 + RRF + Optional CPU Cross-Encoder
@@ -53,11 +53,11 @@
 ## ADR-011: LangChain for RAG with Qdrant
 - **Status:** Noted / Planned
 - **Decision:** Use **LangChain** to orchestrate the RAG pipeline together with **Qdrant** (`langchain-qdrant`), while keeping SQL intelligence strictly parameterized/read-only (no unrestricted LLM SQL agents).
-- **Notes:** Recorded per product owner direction — adopt incrementally when live Qdrant credentials are configured, preserving existing citation validation, abstention rules, and evaluation metrics.
+- **Notes:** Not adopted. The existing hand-built pipeline remains the runtime path; consider this only as a separate future migration with explicit compatibility and test planning.
 
-## ADR-012: Gemini Embedding Model (Removing Pinecone)
-- **Status:** Noted / Planned
-- **Decision:** Use **Google Gemini embeddings** (replacing the earlier Sentence Transformers `all-MiniLM-L6-v2` default) with **Qdrant** as the sole vector store, and remove Pinecone configuration from `.env` / `.env.example`.
-- **Notes:** Ensure the Qdrant collection vector dimension matches the chosen Gemini embedding model output dimension before ingesting rulebooks.
+## ADR-012: Gemini Embeddings and Qdrant as Current Defaults
+- **Status:** Accepted / Implemented
+- **Decision:** Use **Google Gemini embeddings** (`gemini-embedding-001`, 3072 dimensions by default) with **Qdrant** as the default vector store. Sentence Transformers and Pinecone remain optional legacy adapters behind existing provider interfaces.
+- **Notes:** The Qdrant collection dimension must match the configured embedding dimension. `Settings` still supports the Pinecone adapter for compatibility; the root `.env.example` documents the current Qdrant/Gemini path.
 
 

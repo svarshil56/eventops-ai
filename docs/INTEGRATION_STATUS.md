@@ -1,18 +1,17 @@
-# Integration Status (Full Repository Audit)
+# Integration Status
 
-| Component | Implementation | Unit / Mock Tests | Live External Verification |
-|---|---|---|---|
-| FastAPI core, config, CORS, `X-Request-ID` | Complete | Passed | Local only |
-| Document loaders, cleaner, fixed chunker, CLI | Complete | Passed | Pending real docs |
-| `SentenceTransformerEmbedder` | Complete | Mock-tested | Pending `requirements-rag.txt` |
-| `PineconeVectorStore` & `provision_pinecone.py` | Complete | Mock-tested | Pending Pinecone credentials |
-| `BM25Retriever` (Okapi BM25) | Complete | Passed locally | Pending real docs |
-| `reciprocal_rank_fusion` & `HybridRetriever` | Complete | Mock-tested | Pending Pinecone credentials |
-| `CrossEncoderReranker` (CPU, optional) | Complete | Mock-tested | Pending live model run |
-| Grounded LLM generation, citations, abstention | Complete | Mock-tested | Pending `HF_TOKEN` |
-| Evaluation metrics & runner (`run.py`) | Complete | Passed | Pending verified dataset |
-| Read-only Neon executor & SQL registry | Complete | Mock-tested | Pending `DATABASE_URL` |
-| Proactive capacity alerts & scheduler | Complete | Mock-tested | Pending `DATABASE_URL` + schema approval |
-| Unified Orchestrator (`/api/assistant/query`) | Complete | E2E mock-tested | Pending credentials |
-| System Status (`/api/system/status`) | Complete | Passed | Accurate honest status |
-| Frontend (`/`, `/chat`, `/alerts`) | Complete | Built & linted | Pending live backend/services |
+This describes the current implementation and known verification limits. External-service credentials can change; rerun the documented checks before treating an integration as operational.
+
+| Component | Current implementation | Verification / limitation |
+|---|---|---|
+| FastAPI and configuration | Implemented | Validate locally with backend tests and Ruff. |
+| Neon SQL intelligence | Read-only executor and parameterized query registry | Schema snapshot validates five of six registered queries; capacity is unvalidated because the event schema has no authoritative capacity field. Re-inspect before relying on live counts. |
+| Qdrant | Default vector-store adapter | Local i.Fest ingestion and hybrid retrieval were smoke-tested in the previous session. `scripts/verify_qdrant.py` checks connectivity/collection metadata without modifying vectors. |
+| Gemini embeddings and answer generation | Default provider adapters via REST | Previous session confirmed the configured i.Fest retrieval path. Recheck with `/api/rag/health` and a non-sensitive `/api/rag/ask` request before a new deployment. |
+| Pinecone, Sentence Transformers, Hugging Face | Optional legacy/alternate adapters | The aggregate verifier still checks these older paths; they are not the current default stack. |
+| Hybrid retrieval, citations, abstention | Implemented | Covered by backend tests; no verified relevance/correctness benchmark scores are published. |
+| Alerts | Engine, lifecycle, and scheduler code exist | Capacity is unavailable; records are in-memory; application startup does not start the scheduler automatically. |
+| Clerk | Frontend and backend support exists | Disabled by default for local development; enable and verify both sides before public deployment. |
+| Frontend | Overview, chat, knowledge, intelligence, alerts, and status routes exist | Run current typecheck, lint, and build commands; historical frontend reports are not proof of the current worktree. |
+
+For safe provider-specific checks, see [INTEGRATION_VERIFICATION.md](INTEGRATION_VERIFICATION.md). The committed/generated report in `reports/` is a dated historical snapshot.

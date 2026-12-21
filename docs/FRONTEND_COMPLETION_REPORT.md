@@ -1,4 +1,6 @@
-# Frontend Completion Report
+# Frontend Completion Report (Historical)
+
+> Historical implementation report. The later Clerk `colorText` TypeScript error has been fixed. The listed knowledge, intelligence, and alert UI components remain in source, but middleware currently redirects those routes to `/`. In the current worktree, `npm run typecheck`, `npm run lint`, and `npm run build` pass; the visual/browser checks below are not current.
 
 ## What Was Elevated
 - **Typography & Tokens:** Loaded **Inter** via `next/font/google`, centralized CSS variables in `globals.css`, added `tabular-nums` and `prefers-reduced-motion` support.

@@ -1,4 +1,6 @@
-# Frontend Completion Audit
+# Frontend Completion Audit (Historical)
+
+> Historical implementation audit. The listed page components remain in source, but current middleware redirects `/knowledge`, `/intelligence`, `/alerts`, and `/status` to `/`; only the public landing page and `/chat` are exposed as workspace routes.
 
 ## Pre-Completion State
 | Area | Previous State | Action |

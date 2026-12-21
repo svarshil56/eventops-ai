@@ -1,30 +1,28 @@
-# Alert Engine (Phase 6)
+# Capacity Alert Engine
 
-MVP scope: **one alert category** — `REGISTRATION_APPROACHING_CAPACITY`.
+The engine supports one rule: `REGISTRATION_APPROACHING_CAPACITY`. It evaluates rows supplied to `AlertEngine.evaluate_event_rows()` or fetches them through `SQLIntelligenceTools.get_capacity_utilisation()`.
 
 ```text
-Neon PostgreSQL
-       |
-       v
-Registration Metrics (SQLIntelligenceTools)
-       |
-       v
-Capacity Calculation (registration_count / capacity * 100)
-       |
-       v
-Threshold Evaluation (REGISTRATION_WARNING_THRESHOLD=85)
-       |
-       v
-Deduplication (alert_type::event_id)
-       |
-       v
-Alert Persistence (EventOps AI-owned repository)
-       |
-       v
-Organiser Dashboard (/alerts)
+Read-only Neon query
+        |
+        v
+Registration count + capacity
+        |
+        v
+Threshold / hysteresis rule (default 85% / 2%)
+        |
+        v
+Deduplication and lifecycle updates
+        |
+        v
+InMemoryAlertRepository
 ```
 
-## Safeguards
-- Reuses `SQLIntelligenceTools.get_capacity_utilisation()`; never duplicates SQL logic.
-- Handles `NULL`, zero, negative, boolean, or non-numeric capacity/count safely (skips event, never raises division-by-zero).
-- Uses configurable hysteresis (`ALERT_HYSTERESIS_PCT=2.0`) to prevent flapping around the threshold.
+## Current behavior and limits
+
+- The event schema has no authoritative capacity field. The registered capacity query returns `NULL` for capacity and utilisation, and the engine skips those rows; live database evaluation therefore cannot create real capacity alerts.
+- Alert records are stored in the process-local `InMemoryAlertRepository`; they are not persisted to Neon and are lost on restart.
+- The repository, engine, and single-process scheduler implementations exist, but the application startup does not start the monitoring scheduler automatically. `/api/alerts/health` reports whether it is running; manual evaluation is available through `POST /api/alerts/evaluate`.
+- Demo mode uses synthetic event rows and may show fixture alerts. They are not live production capacity metrics.
+
+The schema in [ALERT_DATABASE_SCHEMA.md](ALERT_DATABASE_SCHEMA.md) is a proposal only. Do not apply it without explicit approval and a separate migration plan.

@@ -1,6 +1,21 @@
-# Data Quality & Limitations
+# Data Quality and Known Limitations
 
-- **Source Documents:** `data/documents/` currently contains **0** real event PDFs/FAQs. No synthetic policies are treated as real ground truth.
-- **Evaluation Dataset:** `data/evaluation/questions.jsonl` contains **7** `illustrative_only: true` schema rows; **0** verified Q&A records exist yet.
-- **Database Schema:** All SQL templates in `scripts/database/` and `backend/app/intelligence/query_registry.py` carry `schema_validated = False`. Historical table notes (`users`, `pass_purchases`, `user_event_registrations`, `event_registrations`, `team`) have **not** been re-verified against live Neon PostgreSQL.
-- **Business Metric Ambiguities:** Confirm confirmed-registration status filters, pass purchases vs. event registrations, team vs. individual counting, timezone handling, and missing/zero capacities once live Neon credentials are available.
+## Current repository and local corpus
+
+- The repository includes an i.Fest 2026 knowledge-base Markdown file; it is gitignored and should not be committed with the local contact roster.
+- The local `RuleBook/` directory contains 25 PDFs and is gitignored. `data/documents/` currently contains no PDF rulebooks.
+- The last verified Qdrant corpus contained 61 points: 48 RuleBook chunks and 13 knowledge-base chunks. These counts describe the prior local integration check, not a live guarantee; rerun `scripts/verify_qdrant.py` and retrieval checks after ingestion changes.
+- The standard ingestion pipeline stores full chunk text locally. The specialized RuleBook-folder ingester also writes chunk text into Qdrant payloads; see [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
+
+## Evaluation
+
+- `data/evaluation/questions.jsonl` contains seven illustrative schema rows, all marked `illustrative_only: true`; there are no manually verified ground-truth records.
+- Retrieval and generation metrics are implemented, but no real benchmark scores are published. Demo fixtures are not valid evaluation data.
+
+## Live operational data
+
+- Five of six registered SQL queries are marked schema-validated. `EVENT_CAPACITY_UTILISATION` is not validated because the live event schema has no authoritative capacity source.
+- The registration queries count `public.user_event_registrations` rows, not unique participants or pass purchases. The committed database/quality reports contain snapshots; recheck Neon before relying on counts.
+- Alert evaluation skips events with missing capacity. Alert records are in-memory, and the monitoring scheduler is not started automatically.
+
+For detailed snapshot findings, see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [REGISTRATION_METRICS.md](REGISTRATION_METRICS.md), and [DATA_QUALITY_REPORT.md](DATA_QUALITY_REPORT.md).

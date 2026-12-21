@@ -1,22 +1,32 @@
-# Deployment Readiness Checklist
+# Deployment Readiness
 
-## Required Environment Variables
+## Configuration
 
-| Variable | Service | Required For |
+| Variable(s) | Service | Purpose |
 |---|---|---|
-| `APP_ENV`, `CORS_ORIGINS` | Backend | All environments (`production` enforces `RAG_ADMIN_API_KEY`) |
-| `RAG_ADMIN_API_KEY` | Backend | Protecting `POST /api/rag/ingest` |
-| `RAG_ALLOWED_INGEST_ROOT`, `RAG_MAX_FILE_SIZE_MB` | Backend | File ingestion guardrails |
-| `DATABASE_URL` | Neon PostgreSQL | Phase 1+ read-only schema & SQL metrics |
-| `PINECONE_API_KEY`, `PINECONE_INDEX_NAME`, `PINECONE_NAMESPACE` | Pinecone | Phase 2+ dense retrieval |
-| `EMBEDDING_MODEL_NAME`, `EMBEDDING_NORMALIZE` | Embeddings | Phase 2+ (`requirements-rag.txt`) |
-| `NEXT_PUBLIC_API_URL` | Frontend | Browser-reachable backend URL |
+| `APP_ENV`, `CORS_ORIGINS` | Backend | Runtime environment and allowed browser origins. |
+| `DATABASE_URL` | Neon | Read-only access for allowlisted operational SQL. |
+| `QDRANT_URL`, optional `QDRANT_API_KEY`, `QDRANT_COLLECTION_NAME`, `QDRANT_NAMESPACE` | Qdrant | Primary vector-store connection and collection. |
+| `GEMINI_API_KEY`, `EMBEDDING_MODEL_NAME`, `EMBEDDING_DIMENSION`, `LLM_MODEL_NAME` | Gemini | Embedding and answer-generation provider. |
+| `RAG_ADMIN_API_KEY`, `ALERT_ADMIN_API_KEY` | Backend | Protect administrative ingestion/evaluation workflows. |
+| `CLERK_AUTH_ENABLED`, `CLERK_JWKS_URL`, `CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES` | Backend | Enforce verified Clerk JWTs on protected APIs. |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Frontend | Enable Clerk sign-in and protected UI routes. |
+| `NEXT_PUBLIC_API_URL` | Frontend | Browser-reachable backend base URL. |
 
-## Pre-Deployment Blockers (Must Complete First)
+Use the root `.env.example` for the supported settings. Do not copy secret values into documentation or `NEXT_PUBLIC_*` variables.
 
-1. Provision read-only Neon PostgreSQL role and validate live schema (`docs/DATABASE_SCHEMA.md`).
-2. Provision Pinecone index explicitly via `scripts/ingestion/provision_pinecone.py`.
-3. Collect, inspect, and ingest real event rulebooks/FAQs (`data/documents/`).
-4. Add organiser authentication and rate limiting before exposing `/api/rag/search` publicly.
-5. Verify HTTPS, production `CORS_ORIGINS`, and Docker networking (browser-reachable `NEXT_PUBLIC_API_URL`).
-6. Complete Phases 3–6 (hybrid retrieval + measured eval, grounded LLM answers, SQL tools, capacity alerts).
+## Before public deployment
+
+1. Use a least-privilege read-only database role and confirm the parameterized query registry still matches the live schema.
+2. Confirm Qdrant collection vector size and distance match the configured embedding model.
+3. Enable Clerk on both the frontend and backend; verify protected routes reject unauthenticated requests. Authentication is disabled by default for local development.
+4. Configure HTTPS, CORS, provider secrets, and gateway/application rate limits.
+5. Run the current backend tests, Ruff, frontend typecheck, lint, and production build.
+6. Smoke-test SQL and RAG with approved non-sensitive data; do not infer successful provider connectivity from configuration flags alone.
+
+## Known blockers and limits
+
+- `EVENT_CAPACITY_UTILISATION` is not schema-validated because no authoritative capacity source exists; it returns null capacity/utilisation.
+- Alert records are stored in process memory, not Neon, and are lost on restart.
+- The proposed schema in [ALERT_DATABASE_SCHEMA.md](ALERT_DATABASE_SCHEMA.md) is not applied. Do not run its migration without approval.
+- `scripts/verify_integrations.py` checks legacy providers. Use `scripts/verify_qdrant.py` for Qdrant, and check Gemini through the live RAG endpoints.

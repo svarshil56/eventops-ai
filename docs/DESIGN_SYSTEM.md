@@ -1,4 +1,4 @@
-# EventOps AI — Design System
+# SAARTHI — Design System
 
 ## Design Philosophy
 Inspired by Apple, Linear, Raycast, and Stripe: quiet precision, strong typography, hairline borders, generous whitespace, and purposeful motion that respects `prefers-reduced-motion`.

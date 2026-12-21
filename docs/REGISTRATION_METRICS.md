@@ -1,8 +1,8 @@
 # Registration Metrics Specification
 
-> **Status:** `VALIDATED AGAINST LIVE NEON POSTGRESQL (CAPACITY UNRESOLVED)`
+> **Status:** `HISTORICAL LIVE NEON COUNT SNAPSHOT; QUERY DEFINITIONS RETAINED`
 >
-> Verified counts from live Neon (read-only, zero PII):
+> The counts below were collected from Neon using read-only, aggregate/metadata queries and are not a live dashboard. Recheck current data before using them operationally. Query logic and schema-validation flags are maintained in `backend/app/intelligence/query_registry.py`.
 > - `public.users`: **4,285** active users
 > - `public.pass_purchases`: **4,279** confirmed & verified (`gold`: 2,454, `silver`: 1,825)
 > - `public.user_event_registrations`: **31,192** rows (**2,618** distinct participants; **31,189** match numeric `event.event_id`, **3** orphan `"iclash"` rows)
@@ -41,7 +41,7 @@
 
 ### 4. Pass Purchases vs. Event Registrations
 - **Definition:** Confirmed, verified pass purchases from `public.pass_purchases` / `public.v_pass_analytics`.
-- **Live counts:** `4,279` total (`gold`: 2,454, `silver`: 1,825; 0 pending, 0 cancelled).
+- **Snapshot counts:** `4,279` total (`gold`: 2,454, `silver`: 1,825; 0 pending, 0 cancelled) at the time of the prior read-only check.
 - **Rule:** Never substitute `pass_purchases` for per-event registration counts.
 - **Validated:** **Yes.**
 
@@ -57,6 +57,6 @@
 | What constitutes an active registration? | Rows in `public.user_event_registrations` (`event_registrations` is empty). |
 | Are pass purchases equal to event registrations? | **No** (4,279 passes vs. 31,192 event mappings across 2,618 unique emails). |
 | Can one participant register for multiple events? | **Yes** (~11.9 events per distinct registrant on average). |
-| Are cancelled/refunded passes present? | None currently (`0` pending, `0` cancelled in `v_pass_analytics`). |
+| Are cancelled/refunded passes present? | None in the captured snapshot (`0` pending, `0` cancelled in `v_pass_analytics`). |
 | How are team registrations counted? | `public.team` and `public.team_members` are both empty (0 rows). |
-| Is event capacity stored explicitly? | **No.** Must be provided externally or added to EventOps AI config before live capacity alerts can fire. |
+| Is event capacity stored explicitly? | **No.** Must be provided externally or added to SAARTHI config before live capacity alerts can fire. |
