@@ -21,21 +21,11 @@ export function SourceCitation({ citation }: SourceCitationProps) {
         </div>
         <div className="flex items-center gap-2 text-[#D2D2D2]">
           <span>{pageLabel}</span>
-          <span className="rounded bg-[#1B1B1B] px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-[#969696]">
-            {citation.document_type}
-          </span>
-          <span className="tabular-nums rounded bg-[#A6A6A6]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#C4C4C4]">
-            {citation.score.toFixed(3)}
-          </span>
         </div>
       </div>
       <p className="mt-3 whitespace-pre-wrap text-[13px] leading-[1.75] text-[#D2D2D2]">
-        {citation.text || "Chunk text unavailable in store."}
+        {citation.text || "Source excerpt unavailable."}
       </p>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-[#303030] pt-2.5 text-[10px] tracking-wide text-[#969696]">
-        <span>Source: {citation.source_reference}</span>
-        {citation.event_id ? <span>Event: {citation.event_id}</span> : null}
-      </div>
     </article>
   );
 }

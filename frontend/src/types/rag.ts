@@ -93,6 +93,7 @@ export interface ChatTurn {
   warnings?: string[];
   conflictDetected?: boolean;
   answerCitations?: CitationItem[];
+  references?: { title: string; url: string }[];
   citations?: RagSearchResultItem[];
   error?: string;
 }

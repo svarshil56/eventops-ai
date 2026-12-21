@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { IconSpark } from "@/components/ui/Icons";
+import { SaarthiLogo } from "@/components/ui/SaarthiLogo";
 import type { ChatTurn } from "@/types/rag";
 import { AnswerCitation } from "./AnswerCitation";
 import { MarkdownMessage } from "./MarkdownMessage";
@@ -14,10 +14,10 @@ interface ChatMessageProps {
 }
 
 const SOURCE_LABELS: Record<string, { label: string; tone: "info" | "success" | "neutral" }> = {
-  database: { label: "Live Database", tone: "success" },
-  document: { label: "Document Evidence", tone: "info" },
-  combined: { label: "Combined Sources", tone: "info" },
-  unsupported: { label: "Unsupported", tone: "neutral" },
+  database: { label: "Festival information", tone: "success" },
+  document: { label: "Festival sources", tone: "info" },
+  combined: { label: "Festival sources", tone: "info" },
+  unsupported: { label: "SAARTHI", tone: "neutral" },
 };
 
 export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
@@ -49,7 +49,7 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
   if (isUser) {
     return (
       <div className="animate-fade-in-up flex justify-end">
-        <div className="max-w-[82%] rounded-2xl rounded-br-md border border-[#303030] bg-[#1B1B1B] px-4 py-2.5 text-[14px] leading-relaxed text-[#E3DAC9] shadow-[0_2px_12px_rgba(0,15,8,0.2)]">
+        <div className="max-w-[82%] rounded-2xl rounded-br-md border border-[#303030] bg-[#1B1B1B] px-4 py-2.5 text-[14px] leading-relaxed text-[#E3DAC9] shadow-[0_2px_12px_rgba(0,0,0,0.2)]">
           <p className="whitespace-pre-wrap">{turn.content}</p>
         </div>
       </div>
@@ -58,9 +58,7 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
 
   return (
     <div className="animate-fade-in-up flex items-start gap-3.5">
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[#1B1B1B] text-[#969696]">
-        <IconSpark className="h-3.5 w-3.5" />
-      </div>
+      <SaarthiLogo size={32} className="mt-0.5 rounded-lg" />
 
       <div className="min-w-0 flex-1 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -106,39 +104,19 @@ export function ChatMessage({ turn, onRetry }: ChatMessageProps) {
           />
         )}
 
-        {turn.metrics && turn.metrics.length > 0 ? (
-          <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[#1B1B1B]/90">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[var(--border-subtle)] bg-[#1B1B1B] text-[#D2D2D2]">
-                <tr>
-                  {Object.keys(turn.metrics[0]).map((col) => (
-                    <th key={col} className="px-3.5 py-2 font-medium">
-                      {col}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="tabular-nums divide-y divide-[var(--border-subtle)] text-[#E3DAC9]">
-                {turn.metrics.map((row, i) => (
-                  <tr key={i}>
-                    {Object.keys(turn.metrics![0]).map((col) => (
-                      <td key={col} className="px-3.5 py-2 font-mono">
-                        {String(row[col] ?? "—")}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {turn.warnings && turn.warnings.length > 0 ? (
+          <p className="text-xs text-[#D2D2D2]">Some festival information may be incomplete.</p>
         ) : null}
 
-        {turn.warnings && turn.warnings.length > 0 ? (
-          <ul className="space-y-1 text-xs text-[#D2D2D2]">
-            {turn.warnings.map((warning) => (
-              <li key={warning}>Note: {warning}</li>
-            ))}
-          </ul>
+        {turn.references?.length ? (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {turn.references.map((reference) => reference.url.startsWith("https://") ? (
+              <a key={reference.url} href={reference.url} target="_blank" rel="noopener noreferrer"
+                className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[#D2D2D2] hover:text-[#E3DAC9]">
+                {reference.title} ↗
+              </a>
+            ) : null)}
+          </div>
         ) : null}
 
         {turn.answerCitations && turn.answerCitations.length > 0 ? (

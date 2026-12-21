@@ -2,7 +2,7 @@
 
 :root {
   /* Near-black, warm bone, and signal red. */
-  --bg-canvas: #000F08;
+  --bg-canvas: #0A0A0A;
   --bg-sidebar: #141414;
   --bg-surface: #1B1B1B;
   --bg-elevated: #252525;
@@ -26,6 +26,7 @@
 html,
 body {
   background-color: var(--bg-canvas);
+  background-image: none;
   color: var(--text-primary);
   font-family: var(--font-inter), ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
@@ -71,20 +72,6 @@ button:disabled {
   animation: fadeInUp var(--motion-base) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes skeletonPulse {
-  0% {
-    opacity: 0.72;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-.skeleton-shimmer {
-  background: #252525;
-  animation: skeletonPulse 1.4s ease-in-out infinite alternate;
-}
-
 *:focus-visible {
   outline: 2px solid rgba(251, 54, 64, 0.78);
   outline-offset: 3px;
@@ -103,6 +90,28 @@ button:disabled {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #555555;
+}
+
+/* Keep the chat composer and credit visible while the conversation scrolls. */
+body:has(.chat-viewport) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chat-viewport {
+  flex: 1 1 0%;
+}
+
+.chat-conversation {
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.chat-conversation::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

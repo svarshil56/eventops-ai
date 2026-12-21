@@ -1,6 +1,7 @@
 import type { CitationItem } from "@/types/rag";
 
 export type AssistantIntent =
+  | "FESTIVAL_QUERY"
   | "DOCUMENT_QUERY"
   | "DATABASE_QUERY"
   | "COMBINED_QUERY"
@@ -20,6 +21,7 @@ export interface AssistantQueryResponse {
   answer: string;
   status: string;
   sources: {
+    festival?: { references: { title: string; url: string }[] };
     database?: {
       status: string;
       retrieved_at?: string;

@@ -5,12 +5,8 @@ import { useEffect, useState } from "react";
 import { IconSearch } from "./Icons";
 
 const COMMANDS = [
-  { label: "Go to Overview", hint: "Command centre", href: "/" },
-  { label: "Open AI Assistant", hint: "Ask SQL + RAG questions", href: "/chat" },
-  { label: "Browse Knowledge Base", hint: "Search & upload docs", href: "/knowledge" },
-  { label: "Open Live Intelligence", hint: "Operational SQL metrics", href: "/intelligence" },
-  { label: "View Alerts", hint: "Capacity warnings", href: "/alerts" },
-  { label: "Check System Status", hint: "Service readiness", href: "/status" },
+  { label: "Festival Dashboard", hint: "Explore i.FEST highlights", href: "/" },
+  { label: "Open SAARTHI", hint: "Ask about i.FEST", href: "/chat" },
 ] as const;
 
 export function CommandPalette() {
@@ -51,14 +47,14 @@ export function CommandPalette() {
       >
         <IconSearch className="h-3.5 w-3.5" />
         <span>Jump to…</span>
-        <kbd className="rounded border border-black/10 bg-[#000F08] px-1.5 py-0.5 font-mono text-[10px] text-[#D2D2D2]">
+        <kbd className="rounded border border-black/10 bg-[#0A0A0A] px-1.5 py-0.5 font-mono text-[10px] text-[#D2D2D2]">
           ⌘K
         </kbd>
       </button>
 
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-[#000F08]/35 px-4 pt-[16vh] backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#0A0A0A]/35 px-4 pt-[16vh] backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-label="Command Palette"
@@ -90,7 +86,7 @@ export function CommandPalette() {
                     <button
                       type="button"
                       onClick={() => go(cmd.href)}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm text-[#E3DAC9] transition hover:bg-[#000F08]"
+                      className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm text-[#E3DAC9] transition hover:bg-[#0A0A0A]"
                     >
                       <span>{cmd.label}</span>
                       <span className="text-xs text-[#969696]">{cmd.hint}</span>

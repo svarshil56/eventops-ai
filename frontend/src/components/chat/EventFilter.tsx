@@ -33,7 +33,7 @@ export function EventFilter({
           value={eventId}
           onChange={(e) => onEventIdChange(e.target.value)}
           placeholder="e.g. 1 (i.Prompt), 2 (i.Clash), 26 (Treasure Hunt)"
-          className="w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#000F08]/60 px-3 py-2 text-sm text-[#E3DAC9] placeholder:text-[#969696] focus:border-[#FB3640] focus:outline-none"
+          className="w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#0A0A0A]/60 px-3 py-2 text-sm text-[#E3DAC9] placeholder:text-[#969696] focus:border-[#FB3640] focus:outline-none"
         />
       </div>
 
@@ -45,7 +45,7 @@ export function EventFilter({
           id="doc-type-filter"
           value={documentType}
           onChange={(e) => onDocumentTypeChange(e.target.value)}
-          className="w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#000F08]/60 px-3 py-2 text-sm text-[#E3DAC9] focus:border-[#FB3640] focus:outline-none"
+          className="w-full rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#0A0A0A]/60 px-3 py-2 text-sm text-[#E3DAC9] focus:border-[#FB3640] focus:outline-none"
         >
           {DOC_TYPES.map((item) => (
             <option key={item.value} value={item.value}>

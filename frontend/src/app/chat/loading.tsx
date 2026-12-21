@@ -1,5 +1,5 @@
-import { BrandedLoader } from "@/components/ui/Skeleton";
+import { PageLoader } from "@/components/ui/PageLoader";
 
 export default function ChatLoading() {
-  return <BrandedLoader label="Preparing EventOps AI Assistant…" />;
+  return <PageLoader label="Preparing SAARTHI…" />;
 }
