@@ -114,8 +114,8 @@ QUERY_REGISTRY: dict[QueryName, RegisteredQuery] = {
             "LEFT JOIN public.user_event_registrations AS r "
             "ON r.event_id ~ '^[0-9]+$' AND r.event_id::bigint = e.event_id "
             "WHERE COALESCE(e.is_deleted, false) = false "
-            "AND (%(event_name)s IS NULL OR "
-            "LOWER(TRIM(e.event_name)) = LOWER(TRIM(%(event_name)s))) "
+            "AND (%(event_name)s::text IS NULL OR "
+            "LOWER(TRIM(e.event_name)) = LOWER(TRIM(%(event_name)s::text))) "
             "GROUP BY e.event_id, TRIM(e.event_name) "
             "ORDER BY registration_count DESC, TRIM(e.event_name) ASC"
         ),
@@ -158,8 +158,8 @@ QUERY_REGISTRY: dict[QueryName, RegisteredQuery] = {
             "e.event_start_at AS start_time, e.event_end_at AS end_time, e.venue "
             "FROM public.event AS e "
             "WHERE COALESCE(e.is_deleted, false) = false "
-            "AND (%(event_name)s IS NULL OR "
-            "LOWER(TRIM(e.event_name)) = LOWER(TRIM(%(event_name)s))) "
+            "AND (%(event_name)s::text IS NULL OR "
+            "LOWER(TRIM(e.event_name)) = LOWER(TRIM(%(event_name)s::text))) "
             "ORDER BY e.event_date ASC, TRIM(e.event_name) ASC"
         ),
         expected_columns=(

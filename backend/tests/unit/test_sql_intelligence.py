@@ -81,6 +81,16 @@ def test_query_router_distinguishes_db_rag_combined_and_unsupported() -> None:
     ambiguous = route_question("Hello there!")
     assert ambiguous.route == RouteType.UNSUPPORTED
 
+    schedule_date = route_question("which events are taking place on the 23rd Oct")
+    assert schedule_date.route == RouteType.DATABASE
+    assert schedule_date.sql_query == QueryName.EVENT_SCHEDULE_AND_VENUE
+    assert schedule_date.event_name is None
+
+    iprompt = route_question("okay..what is the live registration for the iprompt")
+    assert iprompt.route == RouteType.DATABASE
+    assert iprompt.sql_query == QueryName.EVENT_REGISTRATION_COUNT
+    assert iprompt.event_name == "i.Prompt"
+
 
 def test_sql_tools_execute_parameterized_queries_and_handle_empty_or_error() -> None:
     executor = _MockExecutor(
