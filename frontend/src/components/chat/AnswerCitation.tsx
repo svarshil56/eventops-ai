@@ -13,24 +13,24 @@ export function AnswerCitation({ citation }: AnswerCitationProps) {
       : "Page unavailable";
 
   return (
-    <details className="group rounded-xl border border-[var(--border-subtle)] bg-[#1a1423]/90 px-3.5 py-2.5 text-xs transition hover:border-[var(--border-strong)]">
+    <details className="group rounded-xl border border-[#303030] border-l-[3px] border-l-[#A6A6A6] bg-[#141414] px-3.5 py-3 text-xs transition-colors hover:border-[#424242] hover:border-l-[#A6A6A6]">
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#d48374]" />
-          <span className="font-medium text-[#e8a89b]">{citation.document_name}</span>
-          <span className="text-[11px] text-[#827592]">{pageLabel}</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-[#A6A6A6]" />
+          <span className="font-medium text-[#E3DAC9]">{citation.document_name}</span>
+          <span className="text-[11px] text-[#969696]">{pageLabel}</span>
         </div>
-        <span className="text-[10px] text-[#827592] group-open:text-[#d48374]">
+        <span className="text-[10px] text-[#969696] group-open:text-[#D2D2D2]">
           {citation.excerpt ? "View source chunk" : "Details"}
         </span>
       </summary>
-      <div className="mt-2.5 space-y-2 border-t border-[var(--border-subtle)] pt-2.5 text-[11.5px] text-[#b8adc5]">
+      <div className="mt-2.5 space-y-2 border-t border-[var(--border-subtle)] pt-2.5 text-[11.5px] text-[#D2D2D2]">
         {citation.excerpt ? (
-          <blockquote className="whitespace-pre-wrap rounded-lg border-l-2 border-[#d48374]/60 bg-[#0f0b14]/60 px-3 py-2 leading-relaxed text-[#e5dce9]">
+          <blockquote className="whitespace-pre-wrap rounded-lg border-l-2 border-[#A6A6A6]/60 bg-[#000F08]/70 px-3 py-2 leading-relaxed text-[#D2D2D2]">
             {citation.excerpt}
           </blockquote>
         ) : null}
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10.5px] text-[#827592]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10.5px] text-[#969696]">
           <span>Source: {citation.source_reference}</span>
           {citation.event_id ? <span>Event ID: {citation.event_id}</span> : null}
           <span className="font-mono">Chunk: {citation.chunk_id}</span>

@@ -94,7 +94,7 @@ export function ChatContainer() {
           <button
             type="button"
             onClick={() => setTurns([])}
-            className="rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#1a1423] px-3 py-1.5 text-xs text-[#b8adc5] transition hover:bg-[#281f35] hover:text-[#f4eff8]"
+            className="rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#1B1B1B] px-3 py-1.5 text-xs text-[#D2D2D2] transition hover:bg-[#292929] hover:text-[#E3DAC9]"
           >
             New chat
           </button>
@@ -103,17 +103,17 @@ export function ChatContainer() {
     >
       <div className="mx-auto flex min-h-[calc(100vh-10.5rem)] max-w-3xl flex-col">
         {/* Scrollable Conversation Thread */}
-        <div className="flex-1 space-y-7 pb-6 pt-2">
+        <div className="flex-1 space-y-9 pb-8 pt-3">
           {turns.length === 0 ? (
             <div className="flex min-h-[52vh] flex-col items-center justify-center space-y-8 text-center">
               <div className="space-y-3">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#d48374]/35 bg-gradient-to-br from-[#d48374]/20 to-[#221a2d] shadow-[0_0_28px_rgba(212,131,116,0.2)]">
-                  <IconSpark className="h-5 w-5 text-[#e09688]" />
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[#1B1B1B]">
+                  <IconSpark className="h-5 w-5 text-[#969696]" />
                 </div>
-                <h2 className="font-display text-4xl tracking-tight text-[#f4eff8] sm:text-5xl">
-                  What can I help you run <span className="italic text-[#d48374]">today?</span>
+                <h2 className="font-display text-4xl tracking-tight text-[#E3DAC9] sm:text-5xl">
+                  What can I help you run <span className="italic text-[#D2D2D2]">today?</span>
                 </h2>
-                <p className="mx-auto max-w-md text-sm text-[#827592]">
+                <p className="mx-auto max-w-md text-sm text-[#969696]">
                   Ask about i.Fest rulebooks, live registrations, venues, or combined queries with
                   verified citations.
                 </p>
@@ -126,7 +126,7 @@ export function ChatContainer() {
                     type="button"
                     onClick={() => void handleSearch(q)}
                     disabled={loading}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[#1a1423]/80 px-4 py-3 text-xs leading-relaxed text-[#d9d0e4] transition hover:border-[#d48374]/40 hover:bg-[#221a2d] hover:text-[#f4eff8] disabled:opacity-50"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[#1B1B1B]/80 px-4 py-3 text-xs leading-relaxed text-[#D2D2D2] transition-colors hover:border-[var(--border-strong)] hover:bg-[#252525] hover:text-[#E3DAC9] disabled:opacity-50"
                   >
                     {q}
                   </button>
@@ -159,11 +159,11 @@ export function ChatContainer() {
         </div>
 
         {/* Sticky Floating Composer (Claude / ChatGPT Style) */}
-        <div className="sticky bottom-0 bg-gradient-to-t from-[#0f0b14] via-[#0f0b14]/95 to-transparent pb-2 pt-4">
+        <div className="sticky bottom-0 border-t border-[var(--border-subtle)] bg-[#000F08] pb-2 pt-4">
           <ChatInput disabled={loading} onSubmit={handleSearch} />
-          <p className="mt-2 text-center text-[10px] tracking-wide text-[#827592]">
-            Live answers distinguish <span className="text-[#b8adc5]">Neon PostgreSQL</span>{" "}
-            metrics from <span className="text-[#b8adc5]">Qdrant rulebook</span> citations.
+          <p className="mt-2 text-center text-[10px] tracking-wide text-[#969696]">
+            Live answers distinguish <span className="text-[#D2D2D2]">Neon PostgreSQL</span>{" "}
+            metrics from <span className="text-[#D2D2D2]">Qdrant rulebook</span> citations.
           </p>
         </div>
       </div>
