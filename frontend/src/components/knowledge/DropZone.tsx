@@ -42,8 +42,8 @@ export function DropZone() {
       }}
       className={`cursor-pointer rounded-[var(--radius-card)] border border-dashed px-6 py-8 text-center transition duration-150 ${
         dragging
-          ? "border-[#d48374] bg-[#d48374]/[0.06] ring-2 ring-[#d48374]/15"
-          : "border-[var(--border-strong)] bg-[#1a1423] hover:border-[#f4eff8]/40 hover:bg-[#221a2d]"
+          ? "border-[#FB3640] bg-[#FB3640]/[0.06] ring-2 ring-[#FB3640]/15"
+          : "border-[var(--border-strong)] bg-[#1B1B1B] hover:border-[#A6A6A6]/55 hover:bg-[#222222]"
       }`}
     >
       <input
@@ -59,10 +59,16 @@ export function DropZone() {
           }
         }}
       />
-      <p className="text-sm font-medium text-[#f4eff8]">
-        {dragging ? "Release to upload documents" : "Drop event documents here, or click to browse"}
+      <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#303030] bg-[#252525] text-xl font-light text-[#A6A6A6]">
+        ↑
+      </div>
+      <p className="text-sm font-semibold text-[#E3DAC9]">
+        {dragging ? "Release to upload documents" : "Add event documents"}
       </p>
-      <p className="mt-1 text-xs text-[#827592]">
+      <p className="mt-1 text-xs text-[#D2D2D2]">
+        Drop files here or <span className="font-semibold text-[#A6A6A6]">browse your device</span>
+      </p>
+      <p className="mt-2 text-[10px] tracking-wide text-[#969696]">
         Supports PDF, TXT, and Markdown (up to 25 MB each). Uploads continue in the background as
         you navigate.
       </p>
