@@ -32,7 +32,11 @@ def _metadata_aliases(rec: dict[str, Any]) -> list[str]:
         raw = str(rec.get(field) or "").strip()
         if not raw:
             continue
-        cleaned = re.sub(r"\.[a-z0-9]+$", "", raw.lower())
+        cleaned = (
+            re.sub(r"\.(pdf|txt|md|docx?)$", "", raw.lower())
+            if field == "document_name"
+            else raw.lower()
+        )
         parts = _TOKEN_RE.findall(cleaned)
         aliases.extend(parts)
         # Collapsed alias lets "iprompt" match "i.Prompt" and "robosoccer" match "Robo Soccer".
