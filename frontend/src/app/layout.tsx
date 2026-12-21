@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import { ClerkAuthBridge } from "@/components/auth/ClerkAuthBridge";
 import { DemoBanner } from "@/components/DemoBanner";
-import { LandingSplash } from "@/components/layout/LandingSplash";
 import { RouteProgressBar } from "@/components/layout/RouteProgressBar";
 import { UploadManagerProvider } from "@/contexts/UploadManagerContext";
 import "./globals.css";
@@ -25,7 +24,7 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   title: "EventOps AI — Event Operations Intelligence",
   description:
-    "Editorial event intelligence combining document-grounded RAG, read-only SQL metrics, and proactive registration capacity alerts.",
+    "A clear operations workspace for event knowledge, live registration intelligence, and capacity alerts.",
 };
 
 export default function RootLayout({
@@ -39,8 +38,7 @@ export default function RootLayout({
 
   const shell = (
     <html lang="en" className={`${inter.variable} ${instrumentSerif.variable}`}>
-      <body className="min-h-screen antialiased selection:bg-[#d48374]/25 selection:text-[#f4eff8]">
-        <LandingSplash />
+      <body className="min-h-screen antialiased selection:bg-[#FB3640]/25 selection:text-[#E3DAC9]">
         <RouteProgressBar />
         {clerkEnabled ? <ClerkAuthBridge /> : null}
         <UploadManagerProvider>
@@ -51,5 +49,23 @@ export default function RootLayout({
     </html>
   );
 
-  return clerkEnabled ? <ClerkProvider>{shell}</ClerkProvider> : shell;
+  return clerkEnabled ? (
+    <ClerkProvider
+      appearance={{
+        variables: {
+          colorPrimary: "#FB3640",
+          colorBackground: "#1B1B1B",
+          colorText: "#E3DAC9",
+          colorTextSecondary: "#D2D2D2",
+          colorInputBackground: "#000F08",
+          colorInputText: "#E3DAC9",
+          borderRadius: "0.75rem",
+        },
+      }}
+    >
+      {shell}
+    </ClerkProvider>
+  ) : (
+    shell
+  );
 }

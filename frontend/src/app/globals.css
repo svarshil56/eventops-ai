@@ -1,26 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  /* Midnight Plum & Rose-Copper Studio Palette */
-  --bg-canvas: #0f0b14;
-  --bg-sidebar: #140f1b;
-  --bg-surface: #1a1423;
-  --bg-elevated: #221a2d;
-  --bg-subtle: #281f35;
-  --border-subtle: rgba(244, 239, 248, 0.08);
-  --border-strong: rgba(244, 239, 248, 0.16);
-  --text-primary: #f4eff8;
-  --text-secondary: #b8adc5;
-  --text-tertiary: #827592;
-  --accent: #d48374;
-  --accent-hover: #e09688;
-  --accent-muted: rgba(212, 131, 116, 0.14);
-  --sage: #6ec4a7;
-  --ochre: #e5b567;
-  --crimson: #e26d7a;
-  --radius-card: 14px;
-  --radius-control: 10px;
-  --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px rgba(4, 2, 8, 0.52);
+  /* Near-black, warm bone, and signal red. */
+  --bg-canvas: #000F08;
+  --bg-sidebar: #141414;
+  --bg-surface: #1B1B1B;
+  --bg-elevated: #252525;
+  --bg-subtle: #303030;
+  --border-subtle: #303030;
+  --border-strong: #424242;
+  --text-primary: #E3DAC9;
+  --text-secondary: #D2D2D2;
+  --text-tertiary: #969696;
+  --accent: #FB3640;
+  --accent-hover: #E52C36;
+  --accent-muted: rgba(251, 54, 64, 0.14);
+  --radius-card: 18px;
+  --radius-control: 11px;
+  --shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.28);
   --motion-fast: 160ms;
   --motion-base: 260ms;
   color-scheme: dark;
@@ -29,15 +26,26 @@
 html,
 body {
   background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(60% 45% at 18% 0%, rgba(212, 131, 116, 0.09) 0%, transparent 65%),
-    radial-gradient(50% 40% at 88% 4%, rgba(112, 74, 150, 0.14) 0%, transparent 70%);
-  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-inter), ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 .font-display {
@@ -51,7 +59,7 @@ body {
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -63,79 +71,23 @@ body {
   animation: fadeInUp var(--motion-base) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes shimmer {
+@keyframes skeletonPulse {
   0% {
-    background-position: -200% 0;
+    opacity: 0.72;
   }
   100% {
-    background-position: 200% 0;
+    opacity: 1;
   }
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(244, 239, 248, 0.04) 25%,
-    rgba(212, 131, 116, 0.11) 50%,
-    rgba(244, 239, 248, 0.04) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.6s ease-in-out infinite;
-}
-
-@keyframes pulseRing {
-  0% {
-    transform: scale(0.92);
-    opacity: 0.7;
-  }
-  50% {
-    transform: scale(1.06);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(0.92);
-    opacity: 0.7;
-  }
-}
-
-.animate-pulse-ring {
-  animation: pulseRing 1.8s ease-in-out infinite;
-}
-
-@keyframes splashLine {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.animate-splash-line {
-  transform-origin: left center;
-  animation: splashLine 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes splashWordIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-    letter-spacing: 0.04em;
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    letter-spacing: -0.02em;
-  }
-}
-
-.animate-splash-word {
-  animation: splashWordIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  background: #252525;
+  animation: skeletonPulse 1.4s ease-in-out infinite alternate;
 }
 
 *:focus-visible {
-  outline: 2px solid rgba(212, 131, 116, 0.65);
-  outline-offset: 2px;
+  outline: 2px solid rgba(251, 54, 64, 0.78);
+  outline-offset: 3px;
 }
 
 ::-webkit-scrollbar {
@@ -146,11 +98,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(244, 239, 248, 0.14);
+  background: #424242;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 131, 116, 0.45);
+  background: #555555;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,15 +11,14 @@ export function BrandedLoader({ label = "Loading workspace…" }: { label?: stri
       aria-live="polite"
       className="flex min-h-[55vh] flex-col items-center justify-center gap-4 px-6 text-center"
     >
-      <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-[#d48374]/35 bg-[#1a1423] shadow-[0_0_28px_rgba(212,131,116,0.22)]">
-        <div className="animate-pulse-ring absolute inset-0 rounded-xl border border-[#d48374]/40" />
-        <IconSpark className="h-5 w-5 text-[#e09688]" />
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[#1B1B1B]">
+        <IconSpark className="h-5 w-5 text-[#969696]" />
       </div>
       <div className="space-y-1">
-        <div className="text-sm font-medium text-[#f4eff8]">
-          EventOps<span className="text-[#d48374]">.</span>
+        <div className="text-sm font-medium text-[#E3DAC9]">
+          EventOps<span className="text-[#FB3640]">.</span>
         </div>
-        <p className="text-xs text-[#827592]">{label}</p>
+        <p className="text-xs text-[#969696]">{label}</p>
       </div>
     </div>
   );
@@ -35,14 +34,14 @@ export function DashboardSkeleton() {
       </div>
       <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="space-y-2.5 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1a1423] p-5">
+          <div key={i} className="space-y-2.5 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1B1B1B] p-5">
             <SkeletonBlock className="h-3 w-20" />
             <SkeletonBlock className="h-9 w-24" />
             <SkeletonBlock className="h-3 w-28" />
           </div>
         ))}
       </div>
-      <div className="space-y-3 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1a1423] p-6">
+      <div className="space-y-3 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1B1B1B] p-6">
         <SkeletonBlock className="h-5 w-44" />
         <SkeletonBlock className="h-4 w-full" />
         <SkeletonBlock className="h-4 w-5/6" />

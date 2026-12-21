@@ -4,10 +4,10 @@ type Variant = "primary" | "secondary" | "ghost";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-[#d48374] text-[#0f0b14] font-semibold hover:bg-[#e09688] active:scale-[0.98] disabled:opacity-50 shadow-[0_0_20px_rgba(212,131,116,0.2)]",
+    "bg-[#FB3640] text-[#000F08] font-semibold hover:bg-[#E52C36] active:scale-[0.98] disabled:opacity-50 shadow-sm",
   secondary:
-    "border border-[var(--border-strong)] bg-[#1a1423] text-[#f4eff8] hover:bg-[#281f35] active:scale-[0.98] disabled:opacity-50",
-  ghost: "text-[#b8adc5] hover:text-[#f4eff8] hover:bg-white/[0.07] disabled:opacity-50",
+    "border border-[var(--border-strong)] bg-[#1B1B1B] text-[#E3DAC9] hover:bg-[#292929] active:scale-[0.98] disabled:opacity-50",
+  ghost: "text-[#D2D2D2] hover:text-[#E3DAC9] hover:bg-[#252525] disabled:opacity-50",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

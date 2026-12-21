@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 import { SystemStatusPanel } from "@/components/SystemStatusPanel";
-import { Badge } from "@/components/ui/Badge";
 import { fetchSystemStatus } from "@/services/assistant";
 import { fetchAlertsHealth, fetchBackendHealth, fetchRagHealth } from "@/services/health";
 
@@ -28,96 +27,96 @@ export default async function HomePage() {
       actions={
         <Link
           href="/chat"
-          className="rounded-[var(--radius-control)] bg-[#d48374] px-3.5 py-2 text-xs font-semibold text-[#0f0b14] shadow-[0_0_20px_rgba(212,131,116,0.22)] transition hover:bg-[#e09688] active:scale-[0.98]"
+          className="rounded-[var(--radius-control)] bg-[#FB3640] px-3.5 py-2 text-xs font-semibold text-[#000F08] shadow-sm transition hover:bg-[#E52C36] active:scale-[0.98]"
         >
           Ask AI Assistant
         </Link>
       }
     >
-      <div className="space-y-10">
-        {/* Editorial Hero Summary */}
-        <section className="flex flex-col justify-between gap-6 border-b border-[var(--border-subtle)] pb-9 lg:flex-row lg:items-end">
-          <div className="max-w-2xl space-y-3">
-            <Badge tone={health ? "success" : "warning"}>
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  health ? "bg-[#6ec4a7]" : "bg-[#e5b567]"
-                }`}
-              />
-              {health ? `API Online · ${health.environment}` : "API Unreachable"}
-            </Badge>
-            <h2 className="font-display text-5xl leading-[1.03] tracking-tight text-[#f4eff8] sm:text-6xl">
-              Precision intelligence for <span className="italic text-[#d48374]">live events.</span>
-            </h2>
-            <p className="max-w-xl text-sm leading-relaxed text-[#b8adc5]">
-              Query event rulebooks with verified citations, inspect read-only registration
-              metrics, and act on deterministic capacity alerts from one calm workspace.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              href="/intelligence"
-              className="rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#1a1423] px-4 py-2 text-xs font-medium text-[#f4eff8] transition hover:bg-[#281f35]"
-            >
-              Live Intelligence
-            </Link>
-            <Link
-              href="/alerts"
-              className="rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#1a1423] px-4 py-2 text-xs font-medium text-[#f4eff8] transition hover:bg-[#281f35]"
-            >
-              Alerts ({activeAlertsDisplay})
-            </Link>
+      <div className="space-y-8">
+        <section className="overflow-hidden rounded-[26px] border border-[#303030] bg-[#141414] px-6 py-8 text-[#E3DAC9] sm:px-9 sm:py-10">
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <div className="max-w-2xl space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[11px] font-medium tracking-wide text-white/90">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    health ? "bg-[#A6A6A6]" : "bg-[#D2D2D2]"
+                  }`}
+                />
+                {health ? `API online · ${health.environment}` : "API unreachable"}
+              </div>
+              <h2 className="font-display text-[2.8rem] leading-[0.98] tracking-tight text-[#E3DAC9] sm:text-6xl">
+                The event floor, <span className="italic text-[#D2D2D2]">in focus.</span>
+              </h2>
+              <p className="max-w-xl text-sm leading-relaxed text-[#D2D2D2]">
+                Rulebooks, registration signals, and capacity alerts in one clear view of i.Fest.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                href="/intelligence"
+                className="rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#1B1B1B] px-4 py-2.5 text-xs font-medium text-[#D2D2D2] transition-colors hover:bg-[#252525] hover:text-[#E3DAC9]"
+              >
+                Live Intelligence <span aria-hidden="true" className="ml-1">↗</span>
+              </Link>
+              <Link
+                href="/alerts"
+                className="rounded-[var(--radius-control)] bg-[#FB3640] px-4 py-2.5 text-xs font-semibold text-[#000F08] transition hover:bg-[#E52C36]"
+              >
+                View alerts <span className="ml-1 tabular-nums">{activeAlertsDisplay}</span>
+              </Link>
+            </div>
           </div>
         </section>
 
-        {/* Hairline-Divided Metric Strip */}
-        <section className="grid grid-cols-2 divide-x divide-[var(--border-subtle)] border-b border-[var(--border-subtle)] pb-9 lg:grid-cols-4">
-          <div className="pr-6">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-[#827592]">
+        {/* Operational metrics */}
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#969696]">
               Backend API
             </div>
-            <div className="font-display tabular-nums mt-2 text-4xl text-[#f4eff8]">
+            <div className="font-display tabular-nums mt-3 text-3xl text-[#E3DAC9] sm:text-4xl">
               {health ? "Online" : "Offline"}
             </div>
-            <div className="mt-1 text-xs text-[#b8adc5]">
+            <div className="mt-1.5 text-[11px] text-[#D2D2D2]">
               {health ? `v${health.version}` : "Port 8000 unreachable"}
             </div>
           </div>
 
-          <div className="px-6">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-[#827592]">
+          <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#969696]">
               Active Alerts
             </div>
-            <div className="font-display tabular-nums mt-2 text-4xl text-[#d48374]">
+            <div className="font-display tabular-nums mt-3 text-3xl text-[#FB3640] sm:text-4xl">
               {activeAlertsDisplay}
             </div>
-            <div className="mt-1 text-xs text-[#b8adc5]">
+            <div className="mt-1.5 text-[11px] text-[#D2D2D2]">
               {alertsHealth?.database_configured
                 ? alertsHealth.status
-                : "Awaiting DB / Demo mode"}
+                : "Database unavailable"}
             </div>
           </div>
 
-          <div className="pr-6 pt-6 lg:px-6 lg:pt-0">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-[#827592]">
+          <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#969696]">
               Warning Threshold
             </div>
-            <div className="font-display tabular-nums mt-2 text-4xl text-[#f4eff8]">
+            <div className="font-display tabular-nums mt-3 text-3xl text-[#E3DAC9] sm:text-4xl">
               {warningThresholdDisplay}
             </div>
-            <div className="mt-1 text-xs text-[#b8adc5]">
+            <div className="mt-1.5 text-[11px] text-[#D2D2D2]">
               {alertsHealth ? `Every ${alertsHealth.monitor_interval_minutes} min` : "Unavailable"}
             </div>
           </div>
 
-          <div className="pl-6 pt-6 lg:pt-0">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-[#827592]">
+          <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#969696]">
               RAG Pipeline
             </div>
-            <div className="font-display tabular-nums mt-2 text-4xl text-[#f4eff8]">
+            <div className="font-display tabular-nums mt-3 text-3xl text-[#E3DAC9] sm:text-4xl">
               {ragReadyDisplay}
             </div>
-            <div className="mt-1 truncate text-xs text-[#b8adc5]">
+            <div className="mt-1.5 truncate text-[11px] text-[#D2D2D2]">
               {ragHealth ? ragHealth.namespace : "Unavailable"}
             </div>
           </div>
@@ -127,25 +126,24 @@ export default async function HomePage() {
         <section className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-medium text-[#f4eff8]">Integration Readiness</h3>
-              <Link href="/status" className="text-xs text-[#d48374] hover:underline">
+              <h3 className="text-sm font-medium text-[#E3DAC9]">Integration Readiness</h3>
+              <Link href="/status" className="text-xs text-[#969696] transition-colors hover:text-[#E3DAC9]">
                 Inspect all →
               </Link>
             </div>
             {systemStatus ? (
               <SystemStatusPanel services={systemStatus.services} />
             ) : (
-              <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1a1423] p-5 text-xs text-[#b8adc5]">
-                Backend API unreachable. Start FastAPI on port 8000 (or run{" "}
-                <code className="text-[#f4eff8]">./scripts/start_demo.ps1</code>) to inspect live
+              <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1B1B1B] p-5 text-xs text-[#D2D2D2]">
+                Backend API unreachable. Verify FastAPI is running on port 8000 to inspect live
                 service status.
               </div>
             )}
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-medium text-[#f4eff8]">Workspaces</h3>
-            <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1a1423]">
+            <h3 className="text-sm font-medium text-[#E3DAC9]">Workspaces</h3>
+            <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[#1B1B1B]">
               {[
                 {
                   href: "/chat",
@@ -171,13 +169,13 @@ export default async function HomePage() {
                 <Link
                   key={ws.href}
                   href={ws.href}
-                  className="flex items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[#0f0b14]"
+                  className="group flex items-center justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-[#000F08]"
                 >
                   <div>
-                    <div className="text-sm font-medium text-[#f4eff8]">{ws.name}</div>
-                    <div className="text-xs text-[#b8adc5]">{ws.desc}</div>
+                    <div className="text-sm font-medium text-[#E3DAC9]">{ws.name}</div>
+                    <div className="text-xs text-[#D2D2D2]">{ws.desc}</div>
                   </div>
-                  <span className="text-[#d48374]">→</span>
+                  <span className="text-[#969696] transition-colors group-hover:text-[#E3DAC9]">→</span>
                 </Link>
               ))}
             </div>

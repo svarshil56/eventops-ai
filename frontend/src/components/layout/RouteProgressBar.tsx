@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Razor-thin rose-copper progress bar pinned to the top viewport edge.
+ * Slim event-coral progress bar pinned to the top viewport edge.
  * Activates immediately on internal link clicks and completes smoothly when
  * Next.js finishes changing routes — ensuring navigation never feels hung.
  */
@@ -78,7 +78,7 @@ export function RouteProgressBar() {
       className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent"
     >
       <div
-        className="h-full bg-gradient-to-r from-[#d48374] via-[#f0b4a8] to-[#d48374] shadow-[0_0_12px_rgba(212,131,116,0.65)] transition-[width] duration-200 ease-out"
+        className="h-full bg-[#FB3640] transition-[width] duration-200 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>
