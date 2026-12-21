@@ -1,4 +1,4 @@
-"""Google Gemini REST embedding adapter implementing the EventOps AI Embedder protocol."""
+"""Google Gemini REST embedding adapter implementing the SAARTHI Embedder protocol."""
 
 from __future__ import annotations
 

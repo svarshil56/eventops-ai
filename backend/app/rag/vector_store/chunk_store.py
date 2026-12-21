@@ -33,6 +33,7 @@ class LocalChunkStore:
                 "source_reference": chunk.source_reference,
                 "event_id": chunk.event_id,
                 "event_name": chunk.event_name,
+                "section_path": chunk.section_path,
             }
         self._save()
 

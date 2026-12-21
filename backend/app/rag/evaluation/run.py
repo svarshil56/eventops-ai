@@ -27,7 +27,7 @@ from app.rag.evaluation.metrics import (
 from app.rag.reranking.cross_encoder import CrossEncoderReranker
 from app.rag.retrieval.bm25_retriever import BM25Retriever
 from app.rag.retrieval.hybrid_retriever import HybridRetriever
-from app.rag.service import build_dense_retriever
+from app.rag.service import _resolve_repo_path, build_dense_retriever
 from app.rag.vector_store.base import VectorStoreError
 from app.rag.vector_store.chunk_store import LocalChunkStore
 
@@ -189,7 +189,7 @@ def evaluate_retriever(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m app.rag.evaluation.run",
-        description="Evaluate EventOps AI retrieval strategies on a labelled JSONL dataset.",
+        description="Evaluate SAARTHI retrieval strategies on a labelled JSONL dataset.",
     )
     parser.add_argument(
         "--dataset",
@@ -222,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     settings = get_settings()
-    chunk_store = LocalChunkStore(Path(settings.rag_chunk_store_path))
+    chunk_store = LocalChunkStore(_resolve_repo_path(settings.rag_chunk_store_path))
     bm25 = BM25Retriever.from_chunk_store(chunk_store, default_top_k=args.top_k)
 
     try:
@@ -234,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
             config_info = {
                 "strategy": "dense",
                 "embedding_model": settings.embedding_model_name,
-                "namespace": settings.pinecone_namespace,
+                "namespace": settings.active_vector_namespace,
             }
         else:
             dense = build_dense_retriever(settings)

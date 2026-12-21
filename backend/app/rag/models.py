@@ -44,6 +44,19 @@ class ChunkRecord:
     source_reference: str
     event_id: str | None = None
     event_name: str | None = None
+    section_path: str | None = None
+
+    @property
+    def embedding_text(self) -> str:
+        """Include source context for section-aware embeddings without changing quotations."""
+        if self.section_path is None:
+            return self.text
+        labels = [f"Document: {self.document_name}"]
+        if self.event_name:
+            labels.append(f"Event: {self.event_name}")
+        if self.section_path:
+            labels.append(f"Section: {self.section_path}")
+        return "\n".join([*labels, "", self.text])
 
     def to_pinecone_metadata(self) -> dict[str, Any]:
         """Return Pinecone-compatible metadata without unbounded text or PII."""
@@ -61,6 +74,8 @@ class ChunkRecord:
             metadata["event_id"] = self.event_id
         if self.event_name is not None:
             metadata["event_name"] = self.event_name
+        if self.section_path:
+            metadata["section_path"] = self.section_path
         return metadata
 
 
@@ -97,6 +112,7 @@ class RetrievalResult:
     fusion_score: float | None = None
     rerank_score: float | None = None
     rerank_rank: int | None = None
+    section_path: str | None = None
 
 
 @dataclass

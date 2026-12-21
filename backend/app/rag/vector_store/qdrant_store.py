@@ -1,4 +1,4 @@
-"""Qdrant vector store implementation matching the EventOps AI VectorStore protocol."""
+"""Qdrant vector store implementation matching the SAARTHI VectorStore protocol."""
 
 from __future__ import annotations
 

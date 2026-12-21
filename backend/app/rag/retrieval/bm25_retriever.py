@@ -28,7 +28,7 @@ def tokenize(text: str) -> list[str]:
 def _metadata_aliases(rec: dict[str, Any]) -> list[str]:
     """Extract normalized tokens and dot/space-collapsed aliases from event/doc names."""
     aliases: list[str] = []
-    for field in ("event_name", "document_name"):
+    for field in ("event_name", "document_name", "section_path"):
         raw = str(rec.get(field) or "").strip()
         if not raw:
             continue
@@ -178,6 +178,7 @@ class BM25Retriever:
                     source_reference=str(rec.get("source_reference", "")),
                     event_id=rec.get("event_id"),
                     event_name=rec.get("event_name"),
+                    section_path=rec.get("section_path"),
                     retrieval_method="bm25",
                     sources=["bm25"],
                     bm25_rank=rank,

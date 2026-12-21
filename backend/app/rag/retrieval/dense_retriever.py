@@ -96,6 +96,7 @@ class DenseRetriever:
                     ),
                     event_id=meta.get("event_id", stored.get("event_id")),
                     event_name=meta.get("event_name", stored.get("event_name")),
+                    section_path=meta.get("section_path", stored.get("section_path")),
                     retrieval_method="dense",
                     sources=["dense"],
                     dense_rank=rank,

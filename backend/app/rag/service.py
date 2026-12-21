@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from app.core.config import Settings
-from app.rag.chunking.fixed_chunker import FixedSizeChunker
+from app.rag.chunking.section_chunker import SectionAwareChunker
 from app.rag.embeddings.base import Embedder
 from app.rag.embeddings.gemini_embedder import GeminiEmbedder
 from app.rag.embeddings.sentence_transformer_embedder import SentenceTransformerEmbedder
@@ -103,7 +103,7 @@ def build_ingestion_pipeline(settings: Settings) -> IngestionPipeline:
     embedder = build_embedder(settings)
     vector_store = build_vector_store(settings)
     return IngestionPipeline(
-        chunker=FixedSizeChunker(
+        chunker=SectionAwareChunker(
             chunk_size_tokens=settings.rag_chunk_size_tokens,
             overlap_tokens=settings.rag_chunk_overlap_tokens,
         ),

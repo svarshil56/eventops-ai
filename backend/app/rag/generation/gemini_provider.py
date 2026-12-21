@@ -1,4 +1,4 @@
-"""Google Gemini REST LLM provider implementing the EventOps AI LLMProvider protocol."""
+"""Google Gemini REST LLM provider implementing the SAARTHI LLMProvider protocol."""
 
 from __future__ import annotations
 

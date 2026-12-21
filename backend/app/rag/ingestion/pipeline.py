@@ -18,7 +18,7 @@ from app.rag.vector_store.chunk_store import LocalChunkStore
 
 logger = logging.getLogger(__name__)
 
-PROCESSING_VERSION = "2.0.0"
+PROCESSING_VERSION = "3.0.0"
 
 
 class IngestionPipeline:
@@ -50,6 +50,13 @@ class IngestionPipeline:
         self._namespace = namespace
         self._manifest_path = manifest_path
         self._processing_version = processing_version
+
+    def _chunking_profile(self) -> dict[str, str | int]:
+        return {
+            "strategy": type(self._chunker).__name__,
+            "size": self._chunker.chunk_size_tokens,
+            "overlap": self._chunker.overlap_tokens,
+        }
 
     def load_manifest(self) -> dict[str, dict[str, Any]]:
         if not self._manifest_path.exists():
@@ -107,6 +114,8 @@ class IngestionPipeline:
             and prev_status == "ingested"
             and previous.get("embedding_model", self._embedder.model_name)
             == self._embedder.model_name
+            and previous.get("processing_version") == self._processing_version
+            and previous.get("chunking_profile") == self._chunking_profile()
         )
         if not force and unchanged:
             return DocumentIngestionStatus(
@@ -131,6 +140,7 @@ class IngestionPipeline:
                 "chunk_count": 0,
                 "embedding_model": self._embedder.model_name,
                 "processing_version": self._processing_version,
+                "chunking_profile": self._chunking_profile(),
                 "chunk_ids": [],
                 "obsolete_chunk_ids": [],
             }
@@ -160,7 +170,7 @@ class IngestionPipeline:
 
         try:
             embed_start = time.perf_counter()
-            embeddings = self._embedder.embed_documents([c.text for c in chunks])
+            embeddings = self._embedder.embed_documents([c.embedding_text for c in chunks])
             embed_ms = round((time.perf_counter() - embed_start) * 1000, 2)
 
             vectors = [
@@ -194,6 +204,7 @@ class IngestionPipeline:
                 "chunk_count": len(chunks),
                 "embedding_model": self._embedder.model_name,
                 "processing_version": self._processing_version,
+                "chunking_profile": self._chunking_profile(),
                 "chunk_ids": new_ids,
                 "obsolete_chunk_ids": remaining_obsolete,
             }
@@ -233,6 +244,7 @@ class IngestionPipeline:
                 "chunk_count": 0,
                 "embedding_model": self._embedder.model_name,
                 "processing_version": self._processing_version,
+                "chunking_profile": self._chunking_profile(),
                 "chunk_ids": previous.get("chunk_ids", []) if previous else [],
                 "obsolete_chunk_ids": [],
                 "error": str(exc),

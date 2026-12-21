@@ -1,4 +1,4 @@
-"""Command-line interface for EventOps AI document ingestion (Phase 2).
+"""Command-line interface for SAARTHI document ingestion (Phase 2).
 
 Usage:
     python -m app.rag.ingestion.cli --source data/documents/
@@ -16,12 +16,12 @@ from pathlib import Path
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.rag.chunking.fixed_chunker import FixedSizeChunker
+from app.rag.chunking.section_chunker import SectionAwareChunker
 from app.rag.embeddings.base import EmbeddingError
 from app.rag.ingestion.loaders import DocumentLoadError
 from app.rag.ingestion.pipeline import IngestionPipeline
 from app.rag.models import IngestionReport
-from app.rag.service import build_embedder, build_pinecone_store
+from app.rag.service import _resolve_repo_path, build_embedder, build_vector_store
 from app.rag.vector_store.base import VectorStoreError
 from app.rag.vector_store.chunk_store import LocalChunkStore
 from app.rag.vector_store.in_memory_store import InMemoryVectorStore
@@ -31,7 +31,7 @@ def format_report(report: IngestionReport) -> str:
     """Format an IngestionReport into a readable CLI summary."""
     mode = "DRY RUN" if report.dry_run else "LIVE RUN"
     lines = [
-        f"=== EventOps AI Document Ingestion ({mode}) ===",
+        f"=== SAARTHI Document Ingestion ({mode}) ===",
         f"Documents discovered : {report.documents_discovered}",
         f"Documents processed  : {report.documents_processed}",
         f"Documents ingested   : {report.documents_ingested}",
@@ -56,7 +56,7 @@ def format_report(report: IngestionReport) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m app.rag.ingestion.cli",
-        description="Ingest event documents into EventOps AI vector storage.",
+        description="Ingest event documents into SAARTHI vector storage.",
     )
     parser.add_argument(
         "--source",
@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
 
     settings = get_settings()
     configure_logging(debug=settings.app_debug)
-    manifest_path = Path(settings.rag_ingest_manifest_path)
+    manifest_path = _resolve_repo_path(settings.rag_ingest_manifest_path)
 
     if args.status:
         if not manifest_path.exists():
@@ -118,20 +118,20 @@ def main(argv: list[str] | None = None) -> int:
         vector_store = InMemoryVectorStore()
     else:
         try:
-            vector_store = build_pinecone_store(settings)
+            vector_store = build_vector_store(settings)
         except VectorStoreError as exc:
             print(f"Configuration error: {exc}", file=sys.stderr)
             return 2
 
     pipeline = IngestionPipeline(
-        chunker=FixedSizeChunker(
+        chunker=SectionAwareChunker(
             chunk_size_tokens=settings.rag_chunk_size_tokens,
             overlap_tokens=settings.rag_chunk_overlap_tokens,
         ),
         embedder=embedder,
         vector_store=vector_store,
-        chunk_store=LocalChunkStore(Path(settings.rag_chunk_store_path)),
-        namespace=settings.pinecone_namespace,
+        chunk_store=LocalChunkStore(_resolve_repo_path(settings.rag_chunk_store_path)),
+        namespace=settings.active_vector_namespace,
         manifest_path=manifest_path,
     )
 
