@@ -25,6 +25,15 @@ class EventOpsError(Exception):
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach global exception handlers to the FastAPI application."""
+    from psycopg import Error as PostgresError
+
+    @app.exception_handler(PostgresError)
+    async def handle_state_error(request: Request, exc: PostgresError) -> JSONResponse:
+        logger.error("Database unavailable on %s: %s", request.url.path, type(exc).__name__)
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"error": {"code": "service_unavailable", "message": "Service unavailable."}},
+        )
 
     @app.exception_handler(EventOpsError)
     async def handle_eventops_error(request: Request, exc: EventOpsError) -> JSONResponse:

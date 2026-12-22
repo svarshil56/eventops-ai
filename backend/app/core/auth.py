@@ -138,6 +138,8 @@ def require_auth(
       strictly requires a valid Clerk RS256 Bearer JWT and fails closed otherwise.
     - Local dev/test with Clerk unconfigured: allows requests as `local_dev`.
     """
+    if settings.app_env in {"production", "staging"} and settings.demo_mode:
+        raise HTTPException(status_code=503, detail="Invalid deployment configuration.")
     if settings.demo_mode or settings.app_env == "demo":
         return AuthenticatedUser(user_id="demo-user", auth_method="demo_mode")
 
