@@ -9,6 +9,7 @@ from app.rag.ingestion.cleaner import clean_text
 from app.rag.models import ChunkRecord, DocumentRecord
 
 _MARKDOWN_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*$")
+_QUOTED_EVENT_HEADING = re.compile(r"^(?:>\s*)?\d+\.\s*\*\*(.+?)\*\*.*$")
 _NUMBERED_HEADING = re.compile(r"^(\d+(?:\.\d+)*)[.)]?\s+([A-Za-z][^.!?;:]{0,65})$")
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9])")
 _SECTION_TERMS = frozenset(
@@ -30,6 +31,9 @@ def _is_section_title(title: str) -> bool:
 
 
 def _heading(line: str) -> tuple[int, str] | None:
+    match = _QUOTED_EVENT_HEADING.match(line)
+    if match:
+        return 3, match.group(1).strip()
     match = _MARKDOWN_HEADING.match(line)
     if match:
         return len(match.group(1)), match.group(2).strip()

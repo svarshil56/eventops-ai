@@ -16,14 +16,19 @@ from pathlib import Path
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.core.state_store import PostgresStateStore
 from app.rag.chunking.section_chunker import SectionAwareChunker
 from app.rag.embeddings.base import EmbeddingError
 from app.rag.ingestion.loaders import DocumentLoadError
 from app.rag.ingestion.pipeline import IngestionPipeline
 from app.rag.models import IngestionReport
-from app.rag.service import _resolve_repo_path, build_embedder, build_vector_store
+from app.rag.service import (
+    _resolve_repo_path,
+    build_chunk_store,
+    build_embedder,
+    build_vector_store,
+)
 from app.rag.vector_store.base import VectorStoreError
-from app.rag.vector_store.chunk_store import LocalChunkStore
 from app.rag.vector_store.in_memory_store import InMemoryVectorStore
 
 
@@ -99,10 +104,15 @@ def main(argv: list[str] | None = None) -> int:
     manifest_path = _resolve_repo_path(settings.rag_ingest_manifest_path)
 
     if args.status:
-        if not manifest_path.exists():
-            print(f"No ingestion manifest found at {manifest_path}.")
-            return 0
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if settings.state_database_url:
+            manifest = PostgresStateStore(
+                settings, f"manifest:{settings.active_vector_namespace}"
+            ).items()
+        else:
+            if not manifest_path.exists():
+                print(f"No ingestion manifest found at {manifest_path}.")
+                return 0
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         print(f"Tracked documents in {manifest_path}: {len(manifest)}")
         for doc_id, entry in sorted(manifest.items()):
             print(
@@ -130,9 +140,14 @@ def main(argv: list[str] | None = None) -> int:
         ),
         embedder=embedder,
         vector_store=vector_store,
-        chunk_store=LocalChunkStore(_resolve_repo_path(settings.rag_chunk_store_path)),
+        chunk_store=build_chunk_store(settings),
         namespace=settings.active_vector_namespace,
         manifest_path=manifest_path,
+        manifest_store=(
+            PostgresStateStore(settings, f"manifest:{settings.active_vector_namespace}")
+            if settings.state_database_url
+            else None
+        ),
     )
 
     try:

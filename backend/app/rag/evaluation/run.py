@@ -27,9 +27,8 @@ from app.rag.evaluation.metrics import (
 from app.rag.reranking.cross_encoder import CrossEncoderReranker
 from app.rag.retrieval.bm25_retriever import BM25Retriever
 from app.rag.retrieval.hybrid_retriever import HybridRetriever
-from app.rag.service import _resolve_repo_path, build_dense_retriever
+from app.rag.service import build_chunk_store, build_dense_retriever
 from app.rag.vector_store.base import VectorStoreError
-from app.rag.vector_store.chunk_store import LocalChunkStore
 
 REQUIRED_FIELDS = {"question_id", "question", "answerable"}
 
@@ -222,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     settings = get_settings()
-    chunk_store = LocalChunkStore(_resolve_repo_path(settings.rag_chunk_store_path))
+    chunk_store = build_chunk_store(settings)
     bm25 = BM25Retriever.from_chunk_store(chunk_store, default_top_k=args.top_k)
 
     try:

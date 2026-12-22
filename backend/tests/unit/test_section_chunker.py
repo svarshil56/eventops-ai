@@ -56,3 +56,15 @@ def test_numbered_rules_are_not_discarded_as_headings() -> None:
     assert chunks[0].section_path == "Eligibility"
     assert "Teams must complete registration" in chunks[0].text
     assert "Bring identification" in chunks[0].text
+
+
+def test_quoted_event_headings_keep_rules_with_their_event() -> None:
+    chunks = SectionAwareChunker(40, 5).chunk_document(
+        _document(
+            "## Events\n> 12. **i.Quiz**\n- Rules: Answer questions.\n"
+            "> 13. **i.Relay**\n- Rules: Switch codebases."
+        )
+    )
+    assert chunks[0].section_path == "Events > i.Quiz"
+    assert chunks[1].section_path == "Events > i.Relay"
+    assert "Switch codebases" in chunks[1].text

@@ -53,7 +53,7 @@ class GeminiLLMProvider:
 
         def _call() -> dict:
             with httpx.Client(timeout=self._timeout) as client:
-                resp = client.post(url, params={"key": self._api_key}, json=payload)
+                resp = client.post(url, headers={"x-goog-api-key": self._api_key}, json=payload)
                 resp.raise_for_status()
                 return resp.json()
 

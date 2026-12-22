@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+from threading import Lock
+from time import monotonic
 
 from app.core.config import Settings
+from app.core.state_store import PostgresStateStore
 from app.rag.chunking.section_chunker import SectionAwareChunker
 from app.rag.embeddings.base import Embedder
 from app.rag.embeddings.gemini_embedder import GeminiEmbedder
@@ -21,6 +24,7 @@ from app.rag.retrieval.hybrid_retriever import HybridRetriever
 from app.rag.vector_store.base import VectorStore, VectorStoreError
 from app.rag.vector_store.chunk_store import LocalChunkStore
 from app.rag.vector_store.pinecone_store import PineconeVectorStore
+from app.rag.vector_store.postgres_chunk_store import PostgresChunkStore
 from app.rag.vector_store.qdrant_store import QdrantVectorStore
 
 
@@ -89,13 +93,37 @@ def build_vector_store(settings: Settings, expected_dimension: int | None = None
     return build_pinecone_store(settings, expected_dimension=expected_dimension)
 
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+_BACKEND_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = _BACKEND_ROOT.parent if _BACKEND_ROOT.name == "backend" else _BACKEND_ROOT
+_bm25_lock = Lock()
+_bm25_cache: dict[tuple[str, int], tuple[float, BM25Retriever]] = {}
 
 
 def _resolve_repo_path(raw: str) -> Path:
     """Resolve relative data paths against the repository root regardless of cwd."""
     p = Path(raw)
     return p if p.is_absolute() else (_REPO_ROOT / p).resolve()
+
+
+def build_chunk_store(settings: Settings) -> LocalChunkStore:
+    if settings.state_database_url:
+        return PostgresChunkStore(settings)
+    return LocalChunkStore(_resolve_repo_path(settings.rag_chunk_store_path))
+
+
+def _build_bm25(settings: Settings, store: LocalChunkStore) -> BM25Retriever:
+    if not settings.state_database_url:
+        return BM25Retriever.from_chunk_store(store, default_top_k=settings.rag_top_k)
+    key = (settings.active_vector_namespace, hash(settings.state_database_url.get_secret_value()))
+    with _bm25_lock:
+        cached = _bm25_cache.get(key)
+        if cached and monotonic() - cached[0] < 15:
+            return cached[1]
+        index = BM25Retriever.from_chunk_store(store, default_top_k=settings.rag_top_k)
+        if len(_bm25_cache) >= 8:
+            _bm25_cache.clear()
+        _bm25_cache[key] = (monotonic(), index)
+        return index
 
 
 def build_ingestion_pipeline(settings: Settings) -> IngestionPipeline:
@@ -109,9 +137,14 @@ def build_ingestion_pipeline(settings: Settings) -> IngestionPipeline:
         ),
         embedder=embedder,
         vector_store=vector_store,
-        chunk_store=LocalChunkStore(_resolve_repo_path(settings.rag_chunk_store_path)),
+        chunk_store=build_chunk_store(settings),
         namespace=settings.active_vector_namespace,
         manifest_path=_resolve_repo_path(settings.rag_ingest_manifest_path),
+        manifest_store=(
+            PostgresStateStore(settings, f"manifest:{settings.active_vector_namespace}")
+            if settings.state_database_url
+            else None
+        ),
     )
 
 
@@ -120,7 +153,7 @@ def build_dense_retriever(settings: Settings) -> DenseRetriever:
     return DenseRetriever(
         embedder=build_embedder(settings),
         vector_store=build_vector_store(settings),
-        chunk_store=LocalChunkStore(_resolve_repo_path(settings.rag_chunk_store_path)),
+        chunk_store=build_chunk_store(settings),
         namespace=settings.active_vector_namespace,
         default_top_k=settings.rag_top_k,
     )
@@ -128,8 +161,8 @@ def build_dense_retriever(settings: Settings) -> DenseRetriever:
 
 def build_hybrid_retriever(settings: Settings) -> HybridRetriever:
     """Construct the HybridRetriever (Dense + BM25 -> RRF -> optional Cross-Encoder)."""
-    chunk_store = LocalChunkStore(_resolve_repo_path(settings.rag_chunk_store_path))
-    bm25 = BM25Retriever.from_chunk_store(chunk_store, default_top_k=settings.rag_top_k)
+    chunk_store = build_chunk_store(settings)
+    bm25 = _build_bm25(settings, chunk_store)
     dense = DenseRetriever(
         embedder=build_embedder(settings),
         vector_store=build_vector_store(settings),

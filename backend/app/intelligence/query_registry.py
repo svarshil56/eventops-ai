@@ -188,7 +188,7 @@ QUERY_REGISTRY: dict[QueryName, RegisteredQuery] = {
         metric_definition=(
             "Canonical schedule and venue metadata from public.event "
             "(note: some events have inverted event_end_at < event_start_at; "
-            "see DATA_QUALITY_REPORT.md)."
+            "see docs/DATA_QUALITY_AND_LIMITATIONS.md)."
         ),
         schema_validated=True,
     ),

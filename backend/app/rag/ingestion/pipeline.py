@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from app.core.state_store import PostgresStateStore
 from app.rag.chunking.fixed_chunker import FixedSizeChunker
 from app.rag.embeddings.base import Embedder, EmbeddingError
 from app.rag.ingestion.loaders import SUPPORTED_EXTENSIONS, DocumentLoadError, load_document
@@ -18,7 +19,7 @@ from app.rag.vector_store.chunk_store import LocalChunkStore
 
 logger = logging.getLogger(__name__)
 
-PROCESSING_VERSION = "3.0.0"
+PROCESSING_VERSION = "3.1.0"
 
 
 class IngestionPipeline:
@@ -41,6 +42,7 @@ class IngestionPipeline:
         chunk_store: LocalChunkStore,
         namespace: str,
         manifest_path: Path,
+        manifest_store: PostgresStateStore | None = None,
         processing_version: str = PROCESSING_VERSION,
     ) -> None:
         self._chunker = chunker
@@ -49,6 +51,8 @@ class IngestionPipeline:
         self._chunk_store = chunk_store
         self._namespace = namespace
         self._manifest_path = manifest_path
+        self._manifest_store = manifest_store
+        self._manifest_snapshot: dict[str, dict[str, Any]] = {}
         self._processing_version = processing_version
 
     def _chunking_profile(self) -> dict[str, str | int]:
@@ -59,11 +63,20 @@ class IngestionPipeline:
         }
 
     def load_manifest(self) -> dict[str, dict[str, Any]]:
+        if self._manifest_store is not None:
+            manifest = self._manifest_store.items()
+            self._manifest_snapshot = dict(manifest)
+            return manifest
         if not self._manifest_path.exists():
             return {}
         return json.loads(self._manifest_path.read_text(encoding="utf-8"))
 
     def _save_manifest(self, manifest: dict[str, dict[str, Any]]) -> None:
+        if self._manifest_store is not None:
+            changed = {k: v for k, v in manifest.items() if self._manifest_snapshot.get(k) != v}
+            if changed:
+                self._manifest_store.put_many(changed)
+            return
         self._manifest_path.parent.mkdir(parents=True, exist_ok=True)
         self._manifest_path.write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False),
@@ -105,9 +118,7 @@ class IngestionPipeline:
             )
 
         previous = manifest.get(document.document_id)
-        prev_status = (
-            previous.get("ingestion_status") or previous.get("status") if previous else ""
-        )
+        prev_status = previous.get("ingestion_status") or previous.get("status") if previous else ""
         unchanged = bool(
             previous
             and previous.get("content_hash") == document.content_hash

@@ -18,9 +18,38 @@ from app.rag.generation.base import LLMRequest, LLMResponse
 _WORD_RE = re.compile(r"[a-z0-9]+")
 _EVIDENCE_SPLIT_RE = re.compile(r"\[Evidence \d+\]\s*")
 _STOPWORDS = {
-    "what", "are", "the", "for", "and", "how", "many", "have", "has", "its", "does",
-    "can", "you", "tell", "about", "with", "that", "this", "from", "there", "is", "of",
-    "in", "to", "a", "an", "on", "at", "or", "by", "as", "be",
+    "what",
+    "are",
+    "the",
+    "for",
+    "and",
+    "how",
+    "many",
+    "have",
+    "has",
+    "its",
+    "does",
+    "can",
+    "you",
+    "tell",
+    "about",
+    "with",
+    "that",
+    "this",
+    "from",
+    "there",
+    "is",
+    "of",
+    "in",
+    "to",
+    "a",
+    "an",
+    "on",
+    "at",
+    "or",
+    "by",
+    "as",
+    "be",
 }
 
 
@@ -67,6 +96,7 @@ class DeterministicDemoLLMProvider:
         best_chunk_id: str | None = None
         best_text = ""
         best_overlap = 0
+        wants_rules = bool(q_terms.intersection({"rule", "rules", "eligibility", "format"}))
 
         for block in blocks:
             if "chunk_id:" not in block or "text:" not in block:
@@ -76,7 +106,16 @@ class DeterministicDemoLLMProvider:
             if not cid_match or not text_match:
                 continue
             chunk_text = text_match.group(1).split("Return only the JSON")[0].strip()
-            overlap = len(q_terms & set(_tokens(chunk_text)))
+            section = re.search(r"section:\s*([^\n]+)", block)
+            section_terms = set(_tokens(section.group(1))) if section else set()
+            overlap = len(q_terms & set(_tokens(chunk_text))) + 5 * len(q_terms & section_terms)
+            if wants_rules:
+                rule_lines = [
+                    line.strip() for line in chunk_text.splitlines() if "rules" in line.lower()
+                ]
+                if rule_lines:
+                    overlap += 2
+                    chunk_text = "\n".join(rule_lines)
             if overlap > best_overlap:
                 best_overlap = overlap
                 best_chunk_id = cid_match.group(1).strip()
@@ -140,9 +179,7 @@ class DemoReadOnlyExecutor:
                 reg = r.get("registration_count")
                 cap = r.get("capacity")
                 util = (
-                    round((reg / cap) * 100, 2)
-                    if (reg is not None and cap and cap > 0)
-                    else None
+                    round((reg / cap) * 100, 2) if (reg is not None and cap and cap > 0) else None
                 )
                 result.append(
                     {

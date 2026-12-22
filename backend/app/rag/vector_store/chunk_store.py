@@ -40,15 +40,16 @@ class LocalChunkStore:
     def get(self, chunk_id: str) -> dict[str, Any] | None:
         return self._records.get(chunk_id)
 
+    def get_many(self, chunk_ids: list[str]) -> dict[str, dict[str, Any]]:
+        return {key: self._records[key] for key in chunk_ids if key in self._records}
+
     def all_records(self) -> list[dict[str, Any]]:
         """Return all stored chunk records in deterministic chunk_id order."""
         return [self._records[cid] for cid in sorted(self._records)]
 
     def delete_by_document_id(self, document_id: str) -> None:
         self._records = {
-            cid: rec
-            for cid, rec in self._records.items()
-            if rec.get("document_id") != document_id
+            cid: rec for cid, rec in self._records.items() if rec.get("document_id") != document_id
         }
         self._save()
 
@@ -56,9 +57,7 @@ class LocalChunkStore:
         if not chunk_ids:
             return
         to_remove = set(chunk_ids)
-        self._records = {
-            cid: rec for cid, rec in self._records.items() if cid not in to_remove
-        }
+        self._records = {cid: rec for cid, rec in self._records.items() if cid not in to_remove}
         self._save()
 
     def _save(self) -> None:

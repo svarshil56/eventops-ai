@@ -77,8 +77,9 @@ class DenseRetriever:
         )
 
         results: list[RetrievalResult] = []
+        hydrated = self._chunk_store.get_many([match.id for match in matches])
         for rank, match in enumerate(matches, start=1):
-            stored = self._chunk_store.get(match.id) or {}
+            stored = hydrated.get(match.id) or {}
             meta = match.metadata
             results.append(
                 RetrievalResult(
