@@ -17,6 +17,7 @@ from fastapi import (
     UploadFile,
     status,
 )
+from psycopg import Error as DatabaseError
 from pydantic import BaseModel
 
 from app.api.dependencies import SettingsDep
@@ -29,6 +30,7 @@ from app.rag.ingestion.jobs import (
     sanitize_upload_filename,
 )
 from app.rag.ingestion.loaders import SUPPORTED_EXTENSIONS, DocumentLoadError
+from app.rag.ingestion.postgres_jobs import PostgresUploadQueue
 from app.rag.service import build_ingestion_pipeline
 from app.rag.vector_store.base import VectorStoreError
 
@@ -66,11 +68,11 @@ def _to_schema(job: UploadJob) -> UploadJobSchema:
 def _verify_upload_access(settings: Settings, x_admin_api_key: str | None) -> None:
     if settings.demo_mode or settings.app_env == "development":
         return
-    configured = (
-        settings.rag_admin_api_key.get_secret_value() if settings.rag_admin_api_key else ""
-    )
-    if not configured or not x_admin_api_key or not secrets.compare_digest(
-        x_admin_api_key, configured
+    configured = settings.rag_admin_api_key.get_secret_value() if settings.rag_admin_api_key else ""
+    if (
+        not configured
+        or not x_admin_api_key
+        or not secrets.compare_digest(x_admin_api_key, configured)
     ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -190,6 +192,12 @@ async def upload_document(
             detail=f"File exceeds maximum allowed size of {settings.rag_max_file_size_mb} MB.",
         )
 
+    if settings.state_database_url:
+        try:
+            return _to_schema(PostgresUploadQueue(settings).enqueue(safe_name, content))
+        except DatabaseError as exc:
+            raise HTTPException(status_code=503, detail="Upload queue unavailable.") from exc
+
     if settings.demo_mode:
         from app.demo.environment import get_demo_environment
 
@@ -212,7 +220,12 @@ async def upload_document(
 
 
 @router.get("/uploads", response_model=list[UploadJobSchema], summary="List recent upload jobs")
-def list_uploads(_user: CurrentUserDep) -> list[UploadJobSchema]:
+def list_uploads(_user: CurrentUserDep, settings: SettingsDep) -> list[UploadJobSchema]:
+    if settings.state_database_url:
+        try:
+            return [_to_schema(j) for j in PostgresUploadQueue(settings).list_recent()]
+        except DatabaseError as exc:
+            raise HTTPException(status_code=503, detail="Upload queue unavailable.") from exc
     return [_to_schema(j) for j in get_upload_job_store().list_recent()]
 
 
@@ -221,8 +234,14 @@ def list_uploads(_user: CurrentUserDep) -> list[UploadJobSchema]:
     response_model=UploadJobSchema,
     summary="Inspect single upload job status",
 )
-def get_upload_status(job_id: str, _user: CurrentUserDep) -> UploadJobSchema:
-    job = get_upload_job_store().get(job_id)
+def get_upload_status(job_id: str, _user: CurrentUserDep, settings: SettingsDep) -> UploadJobSchema:
+    if settings.state_database_url:
+        try:
+            job = PostgresUploadQueue(settings).get(job_id)
+        except DatabaseError as exc:
+            raise HTTPException(status_code=503, detail="Upload queue unavailable.") from exc
+    else:
+        job = get_upload_job_store().get(job_id)
     if job is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Upload job not found.")
     return _to_schema(job)

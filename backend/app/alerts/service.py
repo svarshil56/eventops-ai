@@ -5,7 +5,8 @@ from __future__ import annotations
 from functools import lru_cache
 
 from app.alerts.engine import AlertEngine
-from app.alerts.repository import InMemoryAlertRepository
+from app.alerts.postgres_repository import PostgresAlertRepository
+from app.alerts.repository import AlertRepository, InMemoryAlertRepository
 from app.alerts.scheduler import MonitoringScheduler
 from app.core.config import Settings, get_settings
 from app.database.connection import DatabaseError
@@ -13,8 +14,11 @@ from app.intelligence.service import build_sql_tools
 
 
 @lru_cache
-def get_alert_repository() -> InMemoryAlertRepository:
-    """Return process-scoped alert repository (replace with Neon-backed repo post-approval)."""
+def get_alert_repository() -> AlertRepository:
+    """Use shared application state when configured."""
+    settings = get_settings()
+    if settings.state_database_url:
+        return PostgresAlertRepository(settings)
     return InMemoryAlertRepository()
 
 

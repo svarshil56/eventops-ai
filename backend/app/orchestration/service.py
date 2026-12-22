@@ -92,11 +92,15 @@ def build_system_status(settings: Settings) -> SystemStatusResponse:
 
     db_configured = bool(settings.database_url and settings.database_url.get_secret_value())
     qdrant_configured = bool(settings.qdrant_url and settings.qdrant_collection_name)
-    gemini_configured = bool(
-        settings.gemini_api_key and settings.gemini_api_key.get_secret_value()
-    )
+    gemini_configured = bool(settings.gemini_api_key and settings.gemini_api_key.get_secret_value())
     clerk_configured = settings.is_clerk_enforced
     scheduler = get_monitoring_scheduler()
+    if settings.state_database_url:
+        from app.worker import monitoring_is_running
+
+        monitoring = monitoring_is_running(settings)
+    else:
+        monitoring = scheduler.is_running
 
     return SystemStatusResponse(
         services=[
@@ -141,8 +145,8 @@ def build_system_status(settings: Settings) -> SystemStatusResponse:
             ServiceStatusItem(
                 name="Monitoring Worker",
                 configured=True,
-                operational=scheduler.is_running,
-                detail="Running" if scheduler.is_running else "Idle (capacity column missing)",
+                operational=monitoring,
+                detail="Running" if monitoring else "Worker heartbeat unavailable",
             ),
         ]
     )

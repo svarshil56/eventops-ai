@@ -106,6 +106,8 @@ def ingest_documents(
     x_admin_api_key: str | None = Header(default=None),
 ) -> RagIngestResponse:
     """Trigger idempotent document ingestion (protected admin/dev workflow)."""
+    if settings.state_database_url:
+        raise HTTPException(status_code=409, detail="Use the durable upload queue for ingestion.")
     _verify_ingest_access(settings, x_admin_api_key)
     safe_dir = _resolve_allowed_ingest_path(payload.input_dir, settings.rag_allowed_ingest_root)
     try:

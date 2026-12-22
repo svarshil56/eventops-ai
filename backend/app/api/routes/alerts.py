@@ -22,9 +22,7 @@ from app.alerts.service import (
 from app.api.dependencies import SettingsDep
 from app.core.auth import CurrentUserDep, OperatorDep, require_operator
 
-router = APIRouter(
-    prefix="/api/alerts", tags=["alerts"], dependencies=[Depends(require_operator)]
-)
+router = APIRouter(prefix="/api/alerts", tags=["alerts"], dependencies=[Depends(require_operator)])
 
 
 def _to_schema(alert: AlertRecord) -> AlertSchema:
@@ -71,9 +69,7 @@ def _verify_admin_access(settings: SettingsDep, x_admin_api_key: str | None) -> 
     configured = (
         settings.alert_admin_api_key.get_secret_value()
         if settings.alert_admin_api_key
-        else (
-            settings.rag_admin_api_key.get_secret_value() if settings.rag_admin_api_key else ""
-        )
+        else (settings.rag_admin_api_key.get_secret_value() if settings.rag_admin_api_key else "")
     )
     if configured:
         if not x_admin_api_key or not secrets.compare_digest(x_admin_api_key, configured):
@@ -96,15 +92,33 @@ def alerts_health(settings: SettingsDep, _user: OperatorDep) -> AlertsHealthResp
     engine = _active_engine(settings)
     last = engine.last_summary
     db_ok = _db_configured(settings)
+    if settings.state_database_url:
+        from app.core.state_store import PostgresStateStore
+        from app.worker import monitoring_is_running
+
+        running = monitoring_is_running(settings)
+        last_run = (
+            PostgresStateStore(settings, f"monitor:{settings.active_vector_namespace}").get(
+                "last_run"
+            )
+            or {}
+        )
+    else:
+        running = scheduler.is_running
+        last_run = {}
     return AlertsHealthResponse(
         status="demo_mode" if settings.demo_mode else ("ok" if db_ok else "database_unavailable"),
         database_configured=db_ok,
         warning_threshold=settings.registration_warning_threshold,
         monitor_interval_minutes=settings.alert_monitor_interval_minutes,
-        scheduler_running=scheduler.is_running,
+        scheduler_running=running,
         active_alert_count=len(repo.list_active()),
-        last_evaluation_status=last.status if last else None,
-        last_evaluation_at=last.executed_at if last else None,
+        last_evaluation_status=last_run.get("status")
+        if last_run
+        else (last.status if last else None),
+        last_evaluation_at=last_run.get("executed_at")
+        if last_run
+        else (last.executed_at if last else None),
     )
 
 
@@ -145,9 +159,7 @@ def list_alert_history(settings: SettingsDep, _user: CurrentUserDep) -> AlertLis
 
 
 @router.patch("/{alert_id}/acknowledge", response_model=AlertSchema, summary="Acknowledge alert")
-def acknowledge_alert(
-    alert_id: str, settings: SettingsDep, _user: CurrentUserDep
-) -> AlertSchema:
+def acknowledge_alert(alert_id: str, settings: SettingsDep, _user: CurrentUserDep) -> AlertSchema:
     repo = _active_repo(settings)
     try:
         updated = repo.update_status(alert_id, AlertStatus.ACKNOWLEDGED)
@@ -181,7 +193,13 @@ def manual_evaluate_alerts(
     x_admin_api_key: str | None = Header(default=None),
 ) -> EvaluationSummarySchema:
     _verify_admin_access(settings, x_admin_api_key)
-    summary = _active_engine(settings).run_evaluation()
+    if settings.state_database_url:
+        from app.worker import run_coordinated_evaluation
+
+        summary = run_coordinated_evaluation(settings, force=True)
+        assert summary is not None
+    else:
+        summary = _active_engine(settings).run_evaluation()
     return EvaluationSummarySchema(
         status=summary.status,
         events_evaluated=summary.events_evaluated,
