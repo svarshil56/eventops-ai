@@ -1,0 +1,32 @@
+# Optional overlay for the production Docker deployment.
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "127.0.0.1:29090:9090"
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - monitoring_data:/prometheus
+    secrets:
+      - metrics_token
+    restart: unless-stopped
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    ports:
+      - "127.0.0.1:29093:9093"
+    volumes:
+      - ./deploy/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    secrets:
+      - alert_webhook_url
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
+    restart: unless-stopped
+
+secrets:
+  metrics_token:
+    file: ${SAARTHI_METRICS_TOKEN_FILE:?Set the private metrics token file path}
+  alert_webhook_url:
+    file: ${SAARTHI_ALERT_WEBHOOK_URL_FILE:?Set the private Alertmanager webhook URL file path}
+
+volumes:
+  monitoring_data:

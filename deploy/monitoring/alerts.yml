@@ -1,0 +1,31 @@
+groups:
+  - name: saarthi-production
+    rules:
+      - alert: SaarthiApiMetricsUnavailable
+        expr: up{job="saarthi-production"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: SAARTHI production metrics are unavailable
+      - alert: SaarthiApiErrors
+        expr: sum(rate(saarthi_http_requests_total{job="saarthi-production",status=~"5.."}[5m])) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: SAARTHI production is returning elevated server errors
+      - alert: SaarthiRateLimited
+        expr: sum(rate(saarthi_http_requests_total{job="saarthi-production",status="429"}[5m])) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: SAARTHI production is rate limiting requests
+      - alert: SaarthiWorkerHeartbeatMissing
+        expr: saarthi_worker_heartbeat_age_seconds{job="saarthi-production"} < 0 or saarthi_worker_heartbeat_age_seconds{job="saarthi-production"} > 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: SAARTHI production worker heartbeat is missing
