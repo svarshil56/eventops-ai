@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.env*
+IFEST_2026_RAG_KNOWLEDGE_BASE.md
+tests
+*.log
+.git
