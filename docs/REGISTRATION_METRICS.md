@@ -47,7 +47,7 @@
 
 ### 5. Registration Counts Grouped by Event Date
 - **Definition:** Active events and registration counts grouped by `event_date::date`.
-- **Limitation:** See [DATA_QUALITY_REPORT.md](DATA_QUALITY_REPORT.md) — `i.Quiz` has `event_date` (`10-25`) disagreeing with `event_start_at` (`10-24`), and several events have inverted `event_end_at < event_start_at`.
+- **Limitation:** The historical [database schema snapshot](DATABASE_SCHEMA.md) records date anomalies, including `i.Quiz` `event_date` (`10-25`) disagreeing with `event_start_at` (`10-24`), and several events with inverted `event_end_at < event_start_at`.
 - **Validated:** **Partially** (date anomalies documented).
 
 ## Business Question Checklist

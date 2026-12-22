@@ -9,7 +9,7 @@ This is a current implementation summary, not a claim that every external servic
 | Dense/hybrid retrieval | Dense search and hybrid BM25/RRF retrieval implemented | Cross-encoder reranking is optional and disabled by default. |
 | Answer generation | Grounded answer generator supports Gemini by default and optional Hugging Face | Citations are validated against retrieved chunks; no verified generation benchmark scores are published. |
 | SQL intelligence | Allowlisted, parameterized, read-only Neon queries | Five of six registered queries are marked schema-validated; capacity is unresolved. |
-| Alerts | Alert rules, lifecycle, repository, and scheduler code exist | Current repository is in-memory; scheduler is not started at application startup; live capacity is unavailable. |
+| Alerts | Alert rules, lifecycle, repository, and separate worker exist | Durable state requires `STATE_DATABASE_URL` and the application-state migration; live capacity is unavailable. |
 | Orchestration | Unified assistant routes questions across SQL, documents, and alerts | Provider failures are reported through response warnings/status. |
 | Authentication | Clerk frontend/backend support exists | Disabled by default for local development; enable before public deployment. |
 | Frontend | Overview, chat, knowledge, intelligence, alerts, and status routes exist | Run current typecheck, lint, and build commands; prior build reports are historical. |

@@ -1,17 +1,17 @@
-# SAARTHI
+# i.FEST SAARTHI
 
 *Your i.FEST Companion*
 
-> Namaste! Main aapka i.FEST Saarthi hoon. Events, schedules, registrations ya festival se judi kisi bhi jaankari ke liye mujhse poochhein!
+> Namaste! Main aapka i.FEST SAARTHI hoon. Events, schedules, registrations ya festival se judi kisi bhi jaankari ke liye mujhse poochhein!
 
-**SAARTHI** is a live AI event intelligence layer built on top of the **i.Fest** event-management platform and its **Neon PostgreSQL** database.
+**i.FEST SAARTHI** is the AI event-intelligence layer for the official **i.FEST** event-management platform and its **Neon PostgreSQL** database.
 
 It does **not** rebuild event CRUD, registrations, or volunteer management. Instead, it provides four capabilities through its assistant and supporting APIs:
 
-1. **Document-Grounded RAG** — Hybrid retrieval (Qdrant dense vectors + BM25 + RRF) for detailed rules and organizer/core-member directory questions, with grounded Gemini answers, citations, and abstention. The shared ingestion pipeline now uses section-aware chunking; the prior local corpus snapshot was 25 i.Fest rulebooks (48 chunks) plus 13 knowledge-base chunks (61 vectors total), before re-ingestion with the current chunker.
+1. **Document-Grounded RAG** — Hybrid retrieval (Qdrant dense vectors + BM25 + RRF) for detailed rules and organizer/core-member directory questions, with grounded Gemini answers, citations, and abstention. The shared ingestion pipeline now uses section-aware chunking; the prior local corpus snapshot was 25 i.FEST rulebooks (48 chunks) plus 13 knowledge-base chunks (61 vectors total), before re-ingestion with the current chunker.
 2. **Curated Public Festival Information** — A small deterministic, source-linked catalogue handles supported broad questions about i.FEST dates, theme, venue, organizer, registration links, and competition topics. Detailed policies, committee/member directories, and live metrics still use document or database routes.
 3. **Live Database Intelligence** — Parameterized, read-only SQL queries against Neon PostgreSQL for live registration counts, cross-event comparisons, and date-filtered event schedules/venues (zero PII exposed, no unrestricted LLM-generated SQL).
-4. **Capacity Alert Foundation** — Deterministic threshold rules, deduplication, and lifecycle code exist, but the live database has no authoritative capacity source. Alert records are in-memory and the monitoring scheduler is not started automatically; production capacity alerts are not currently operational.
+4. **Capacity Alert Foundation** — Deterministic threshold rules, deduplication, and lifecycle code exist, but the live database has no authoritative capacity source. Alert state is persisted in the separate application database when configured; the production worker runs outside the API process. Real capacity alerts remain unavailable until an authoritative capacity source is provided.
 
 ---
 
@@ -54,7 +54,7 @@ eventops-ai/
 │       ├── contexts/           # Async XHR UploadManagerContext
 │       ├── lib/                # Env endpoints & Clerk Bearer token bridge
 │       └── services/           # Typed API clients
-├── RuleBook/                   # Local-only, gitignored folder with 25 i.Fest PDF rulebooks
+├── RuleBook/                   # Local-only, gitignored folder with 25 i.FEST PDF rulebooks
 ├── IFEST_2026_RAG_KNOWLEDGE_BASE.md  # Local-only, gitignored knowledge base
 ├── scripts/
 │   ├── verify_neon.py          # Read-only Neon PostgreSQL verifier
@@ -90,7 +90,7 @@ For live mode, configure the relevant keys in `.env`:
   ```
 - **Clerk Auth:** `CLERK_AUTH_ENABLED=true`, `CLERK_JWKS_URL`, `CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES=http://localhost:3000`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`
 
-For all current settings and production caveats, see [Credential Onboarding](docs/CREDENTIAL_ONBOARDING.md) and [Deployment Readiness](docs/DEPLOYMENT_READINESS.md).
+For current settings and deployment instructions, see [Credential Onboarding](docs/CREDENTIAL_ONBOARDING.md), [Production Operations](docs/PRODUCTION_OPERATIONS.md), and [Render Deployment](docs/RENDER_DEPLOYMENT.md).
 
 Sync the public & Clerk keys to `frontend/.env.local`:
 
@@ -202,7 +202,7 @@ Pop-Location
 
 - [Database Schema Snapshot](docs/DATABASE_SCHEMA.md)
 - [Registration Metrics Snapshot](docs/REGISTRATION_METRICS.md)
-- [Data Quality Report](docs/DATA_QUALITY_REPORT.md)
+- [Data Quality and Known Limitations](docs/DATA_QUALITY_AND_LIMITATIONS.md)
 - [Architectural Decisions (ADRs)](docs/DECISIONS.md)
 - [Architecture Overview](docs/ARCHITECTURE.md)
 - [RAG Pipeline](docs/RAG_PIPELINE.md)
@@ -213,3 +213,4 @@ Pop-Location
 - [Integration Status](docs/INTEGRATION_STATUS.md)
 - [Testing Strategy](docs/TESTING_STRATEGY.md)
 - [Evaluation Methodology](docs/EVALUATION.md)
+- [Documentation Index](docs/README.md)

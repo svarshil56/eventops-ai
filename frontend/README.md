@@ -1,4 +1,4 @@
-# SAARTHI Frontend
+# i.FEST SAARTHI Frontend
 
 Next.js 15 App Router frontend built with TypeScript, Tailwind CSS, and Clerk integration.
 
@@ -6,9 +6,9 @@ Next.js 15 App Router frontend built with TypeScript, Tailwind CSS, and Clerk in
 
 | Route | Purpose |
 |---|---|
-| `/` | Public SAARTHI landing page |
+| `/` | Public i.FEST SAARTHI landing page |
 | `/overview` | Redirects to the festival dashboard |
-| `/chat` | SAARTHI festival assistant |
+| `/chat` | i.FEST SAARTHI festival assistant |
 | `/knowledge`, `/intelligence`, `/alerts`, `/status` | Redirect to the festival dashboard |
 | `/sign-in`, `/sign-up` | Clerk authentication pages when configured |
 

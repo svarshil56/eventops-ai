@@ -29,7 +29,5 @@ This is an implementation-oriented checklist, not a penetration-test certificati
 2. Add gateway/application rate limits and abuse monitoring.
 3. Use a least-privilege read-only Neon role and verify provider access boundaries.
 4. Protect Qdrant and local chunk-store access; do not treat document payloads as non-sensitive merely because they are not attendee registration rows.
-5. Alerts and upload jobs are process-local and are lost on restart; do not rely on them as durable records.
+5. Durable alerts and upload jobs require the separate application-state database and the worker to be configured and running. Local/demo in-memory fallbacks are process-local.
 6. The current schema has no event capacity source, so no live capacity alerts can be trusted or generated.
-
-The proposed alert schema in [ALERT_DATABASE_SCHEMA.md](ALERT_DATABASE_SCHEMA.md) is not applied. Do not execute it without explicit approval.

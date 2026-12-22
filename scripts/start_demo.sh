@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-echo "=== EventOps AI Isolated Demo Launcher ==="
+echo "=== i.FEST SAARTHI Isolated Demo Launcher ==="
 export APP_ENV="demo"
 export DEMO_MODE="true"
 export DATABASE_URL=""

@@ -1,8 +1,8 @@
-# SAARTHI Architecture
+# i.FEST SAARTHI Architecture
 
 ## System overview
 
-SAARTHI is an intelligence layer over the existing i.Fest event-management platform. It combines document-grounded answers, allowlisted live database queries, and registration-capacity alerts.
+i.FEST SAARTHI is an intelligence layer over the existing i.FEST event-management platform. It combines document-grounded answers, allowlisted live database queries, and registration-capacity alerts.
 
 ```mermaid
 flowchart LR
@@ -18,7 +18,8 @@ flowchart LR
     RAG --> BM25["BM25 + RRF"]
     RAG -->     LLM["Gemini answer generation"]
     SQL --> NEON[("Neon PostgreSQL")]
-    ALERT --> REPO["In-memory alert repository"]
+    ALERT --> REPO["Application state (PostgreSQL / in-memory)"]
+    WORKER["Separate worker"] --> ALERT
 ```
 
 ## Current components
@@ -32,7 +33,7 @@ flowchart LR
 | `backend/app/intelligence/` | Deterministic routing and allowlisted SQL query registry | No unrestricted LLM-generated SQL. |
 | `backend/app/rag/` | Loading, section-aware chunking, embeddings, hybrid retrieval, citations, abstention, and evaluation | Qdrant is the default vector store; Pinecone remains an optional adapter. |
 | `backend/app/orchestration/` | Answers selected public overview questions from a curated source-linked catalogue, otherwise coordinates SQL, RAG, or alerts | Detailed member/rule questions remain document-grounded; subsystem failures are reported rather than silently changing sources. |
-| `backend/app/alerts/` | Threshold evaluation, deduplication, and alert lifecycle | Alert records currently use an in-memory repository; they are not persisted to Neon. |
+| `backend/app/alerts/` | Threshold evaluation, deduplication, and alert lifecycle | Uses the application-state database when configured; local/demo mode can use in-memory state. |
 
 ## Data stores and providers
 
@@ -40,7 +41,7 @@ flowchart LR
 - **Qdrant** is the primary vector store. The configured collection defaults to `ifest_rulebooks`; the default namespace is `eventops-dev`. The application does not create or recreate an existing collection during startup.
 - **Local chunk store** (`data/processed/chunks_store.json`) holds full text for the standard ingestion pipeline and supports BM25 retrieval. The RuleBook-folder ingestion utility also writes chunk text into Qdrant payloads.
 - **Gemini** is the configured embedding and answer-generation provider. Sentence Transformers and Hugging Face adapters remain available as explicitly configured alternatives.
-- **Alerts** are kept in process memory today. A proposed Neon schema is documented separately but has not been applied.
+- **Application state** uses the dedicated `STATE_DATABASE_URL` database and `saarthi_state` table when configured. The festival database remains read-only. Local/demo mode may use in-memory repositories.
 
 ## Main request flows
 
@@ -53,6 +54,6 @@ flowchart LR
 ## Known gaps
 
 - The live event schema has no authoritative capacity field, so real capacity utilisation and alerts cannot be calculated.
-- Alert persistence is in-memory and is lost when the process restarts.
+- Durable alert state and upload jobs require the application-state migration and the separate worker; local/demo fallbacks are process-local.
 - The generic ingestion CLI uses the configured vector store (Qdrant by default). The specialized RuleBook-folder script has separate chunk-store and Qdrant cleanup behavior documented in [RAG_PIPELINE.md](RAG_PIPELINE.md).
 - LangChain integration is not part of the current runtime path.

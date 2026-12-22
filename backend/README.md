@@ -1,4 +1,4 @@
-# SAARTHI Backend
+# i.FEST SAARTHI Backend
 
 FastAPI service for event-document RAG, live read-only SQL intelligence, and alert workflows.
 

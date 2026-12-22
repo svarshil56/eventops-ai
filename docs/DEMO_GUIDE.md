@@ -1,4 +1,4 @@
-# Demo Guide (SAARTHI)
+# i.FEST SAARTHI Demo Guide
 
 Run the app locally in explicit demo mode **without** Neon, Qdrant, Gemini, or Hugging Face credentials. Demo answers, event metrics, and alerts are synthetic fixtures; do not present them as live data.
 

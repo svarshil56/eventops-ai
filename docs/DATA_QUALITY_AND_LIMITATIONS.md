@@ -1,8 +1,8 @@
-# Data Quality and Known Limitations
+# i.FEST SAARTHI Data Quality and Known Limitations
 
 ## Current repository and local corpus
 
-- The repository includes an i.Fest 2026 knowledge-base Markdown file; it is gitignored and should not be committed with the local contact roster.
+- The repository includes an i.FEST 2026 knowledge-base Markdown file; it is gitignored and should not be committed with the local contact roster.
 - The local `RuleBook/` directory contains 25 PDFs and is gitignored. `data/documents/` currently contains no PDF rulebooks.
 - The last verified Qdrant corpus contained 61 points: 48 RuleBook chunks and 13 knowledge-base chunks. These counts describe the prior local integration check, not a live guarantee; rerun `scripts/verify_qdrant.py` and retrieval checks after ingestion changes.
 - The standard ingestion pipeline stores full chunk text locally. The specialized RuleBook-folder ingester also writes chunk text into Qdrant payloads; see [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
@@ -18,4 +18,4 @@
 - The registration queries count `public.user_event_registrations` rows, not unique participants or pass purchases. The committed database/quality reports contain snapshots; recheck Neon before relying on counts.
 - Alert evaluation skips events with missing capacity. Alert records are in-memory, and the monitoring scheduler is not started automatically.
 
-For detailed snapshot findings, see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [REGISTRATION_METRICS.md](REGISTRATION_METRICS.md), and [DATA_QUALITY_REPORT.md](DATA_QUALITY_REPORT.md).
+For the retained historical schema/count snapshots, see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [DATABASE_SCHEMA_RAW.md](DATABASE_SCHEMA_RAW.md). Re-run the documented read-only checks before relying on any snapshot.

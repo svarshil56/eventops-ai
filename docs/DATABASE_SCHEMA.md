@@ -60,8 +60,8 @@
 - Read-only database connection (`SET TRANSACTION READ ONLY`) for all inspection and analytics queries.
 - No `INSERT`, `UPDATE`, `DELETE`, or DDL migrations on existing tables.
 - No participant PII printed, logged, or committed to documentation.
-- SAARTHI-owned tables (e.g., alerts) remain separate from existing platform tables.
+- Application-owned state is stored separately from existing platform tables using the dedicated state database and migration under `backend/migrations/`.
 
 ## Verified Data Quality Observations
 
-See [DATA_QUALITY_REPORT.md](DATA_QUALITY_REPORT.md) for the complete list of duplicate event names, trailing whitespace, inverted start/end timestamps, `"iclash"` orphan slugs, missing `rulebook` URLs, and the missing `capacity` field.
+This historical snapshot includes the known count and schema limitations. Re-run `scripts/database/inspect_schema.py` and the read-only integration checks before relying on it.
