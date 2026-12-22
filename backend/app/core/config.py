@@ -25,15 +25,20 @@ class Settings(BaseSettings):
     # Application
     app_env: Literal["development", "staging", "production", "test", "demo"] = "development"
     demo_mode: bool = False
-    app_name: str = "SAARTHI"
+    app_name: str = "i.FEST SAARTHI"
     app_version: str = "0.1.0"
     app_debug: bool = False
     api_host: str = "0.0.0.0"
     api_port: int = Field(default=8000, ge=1, le=65535)
     cors_origins: str = "http://localhost:3000"
+    api_requests_per_minute: int = Field(default=60, ge=1, le=10000)
+    api_max_concurrent_requests: int = Field(default=8, ge=1, le=1000)
+    metrics_token: SecretStr | None = None
 
     # Neon PostgreSQL (Phase 1+)
     database_url: SecretStr | None = None
+    state_database_url: SecretStr | None = None
+    migration_database_url: SecretStr | None = None
     db_statement_timeout_ms: int = Field(default=5000, ge=500, le=30000)
     db_max_rows: int = Field(default=100, ge=1, le=500)
 
