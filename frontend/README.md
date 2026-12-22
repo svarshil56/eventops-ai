@@ -31,7 +31,7 @@ Set `SITE_URL` to the final public HTTPS origin before running `npm run build`. 
 
 Set `NEXT_PUBLIC_API_URL` to the public HTTPS API origin and configure production Clerk keys for the frontend. Configure `APP_ENV=production`, `CLERK_AUTH_ENABLED=true`, `CLERK_JWKS_URL`, `CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES`, and the allowed CORS origins on the backend. Keep demo mode disabled on both services. Production workspace access fails closed when authentication is unconfigured.
 
-After deployment, check `/`, `/robots.txt`, and `/sitemap.xml` on the public domain. Submit the sitemap in Google Search Console after verifying the domain. Configure HTTPS and environment secrets in your hosting platform. Rebuild after changing public environment variables or the site origin.
+After deployment, check `/`, `/robots.txt`, and `/sitemap.xml` on the public domain. Submit the sitemap in Google Search Console after verifying the domain. Configure HTTPS and environment secrets in your hosting platform. Rebuild after changing public environment variables or the site origin. For the Vercel frontend and Render backend setup, follow [the deployment guide](../docs/VERCEL_RENDER_DEPLOYMENT.md).
 
 ## Scripts
 

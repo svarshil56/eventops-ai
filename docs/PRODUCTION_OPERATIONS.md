@@ -18,7 +18,7 @@ Before contacting any services, run the offline configuration check from `backen
 .\.venv\Scripts\python.exe -m app.production_preflight ..\.env.production
 ```
 
-The check rejects missing or placeholder values, test Clerk keys, non-HTTPS service URLs, PostgreSQL URLs without TLS, and staging namespaces. It does not verify credentials, connectivity or permissions. Use a separate hosted staging Blueprint and credentials for real-provider and sign-in checks as described in `docs/RENDER_DEPLOYMENT.md`.
+The check rejects missing or placeholder values, test Clerk keys, non-HTTPS service URLs, PostgreSQL URLs without TLS, and staging namespaces. It does not verify credentials, connectivity or permissions. Use separate staging services and credentials for real-provider and sign-in checks as described in `docs/VERCEL_RENDER_DEPLOYMENT.md`.
 
 ## Stage and verify
 

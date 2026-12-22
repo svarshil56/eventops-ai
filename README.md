@@ -90,7 +90,7 @@ For live mode, configure the relevant keys in `.env`:
   ```
 - **Clerk Auth:** `CLERK_AUTH_ENABLED=true`, `CLERK_JWKS_URL`, `CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES=http://localhost:3000`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`
 
-For current settings and deployment instructions, see [Credential Onboarding](docs/CREDENTIAL_ONBOARDING.md), [Production Operations](docs/PRODUCTION_OPERATIONS.md), and [Render Deployment](docs/RENDER_DEPLOYMENT.md).
+For current settings and deployment instructions, see [Credential Onboarding](docs/CREDENTIAL_ONBOARDING.md), [Production Operations](docs/PRODUCTION_OPERATIONS.md), and [Vercel frontend / Render backend deployment](docs/VERCEL_RENDER_DEPLOYMENT.md).
 
 Sync the public & Clerk keys to `frontend/.env.local`:
 

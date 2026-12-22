@@ -53,7 +53,7 @@ This index groups the current i.FEST SAARTHI documentation by task. Historical d
 ## Operations and deployment
 
 - [Production operations](PRODUCTION_OPERATIONS.md)
-- [Render deployment](RENDER_DEPLOYMENT.md)
+- [Vercel frontend and Render backend deployment](VERCEL_RENDER_DEPLOYMENT.md)
 - [Security controls and deployment risks](SECURITY_REVIEW.md)
 - [Reliability](RELIABILITY.md)
 - [Monitoring worker](MONITORING_WORKER.md)
