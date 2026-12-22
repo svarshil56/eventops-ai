@@ -16,6 +16,7 @@ function readSiteOrigin(): string | undefined {
 
 export const siteOrigin = readSiteOrigin();
 export const isIndexable = (() => {
+  if (process.env.SAARTHI_NOINDEX === "1") return false;
   if (!siteOrigin || process.env.NODE_ENV !== "production") return false;
   const url = new URL(siteOrigin);
   return url.protocol === "https:" && !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(url.hostname)
