@@ -34,7 +34,28 @@ Set `APP_ENV=staging` or `production` as appropriate. Configure only the backend
 - Set the same vector-store, embedding, and generation configuration on API and worker where required by the worker.
 - Upload the approved `IFEST_2026_RAG_KNOWLEDGE_BASE.md` as a Render Secret File for the API, at the filename expected by the indexing command. Do not commit the knowledge file or credentials.
 
-Before migrating, temporarily set `MIGRATION_DATABASE_URL` on the API only. It must use a separate migration role but target the same host, port, and database as `STATE_DATABASE_URL`. From the API service shell, confirm the database name and run:
+Before migrating, temporarily set `MIGRATION_DATABASE_URL` on the API only. It must use a separate migration role (`saarthi_migrator`) and target the same host, port, and database as `STATE_DATABASE_URL` (never the read-only festival `DATABASE_URL`).
+
+### Option A — Render Free (no Shell / no one-off jobs)
+
+Set the API service **Start Command** in Render to run migrations before `uvicorn` accepts traffic:
+
+```sh
+sh -c 'if [ -n "$MIGRATION_DATABASE_URL" ]; then python -m app.render_ops migrate --confirm-state-db saarthi_staging || exit 1; fi; exec uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log'
+```
+
+- While `MIGRATION_DATABASE_URL` is set, Render runs versioned, advisory-locked migrations **before** starting `uvicorn`. If migrations fail, the deploy aborts and never routes traffic.
+- After verifying the migration succeeded in deploy logs, remove `MIGRATION_DATABASE_URL` from Render and redeploy so the running container has zero DDL credentials.
+
+### Option B — Explicit Local Execution (when you hold `MIGRATION_DATABASE_URL` locally)
+
+```sh
+python -m app.render_ops migrate --confirm-state-db saarthi_staging --allow-local
+```
+
+All safety checks remain strictly enforced (`DATABASE_URL` rejection, `STATE_DATABASE_URL` match, separate migration role, advisory lock, checksum tracking, TLS required in `staging`/`production`).
+
+### Option C — Render Paid Shell
 
 ```sh
 python -m app.render_ops migrate --confirm-state-db YOUR_STATE_DATABASE_NAME
