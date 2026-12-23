@@ -18,7 +18,8 @@ class PostgresStateStore:
         self.scope = scope
 
     def connect(self) -> psycopg.Connection:
-        return psycopg.connect(self._url, connect_timeout=5, options="-c statement_timeout=10000")
+        # Avoid startup `options="-c statement_timeout=..."` so Neon `-pooler` endpoints work.
+        return psycopg.connect(self._url, connect_timeout=5)
 
     def get(self, key: str) -> dict[str, Any] | None:
         with self.connect() as conn:
