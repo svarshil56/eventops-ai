@@ -7,6 +7,7 @@ const isPublicRoute = createRouteMatcher([
   "/sitemap.xml",
   "/sign-in(.*)",
   "/sign-up(.*)",
+  "/__clerk(.*)",
 ]);
 
 const isInternalRoute = createRouteMatcher([
@@ -22,12 +23,15 @@ const clerkConfigured =
   Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 export default clerkConfigured
-  ? clerkMiddleware(async (auth, request) => {
-      if (isInternalRoute(request)) return NextResponse.redirect(new URL("/", request.url));
-      if (!isPublicRoute(request)) {
-        await auth.protect();
-      }
-    })
+  ? clerkMiddleware(
+      async (auth, request) => {
+        if (isInternalRoute(request)) return NextResponse.redirect(new URL("/", request.url));
+        if (!isPublicRoute(request)) {
+          await auth.protect();
+        }
+      },
+      { frontendApiProxy: { enabled: true } },
+    )
   : function passthroughMiddleware(request: Parameters<typeof isPublicRoute>[0]) {
       if (isInternalRoute(request)) return NextResponse.redirect(new URL("/", request.url));
       if (
@@ -42,6 +46,7 @@ export default clerkConfigured
 
 export const config = {
   matcher: [
+    "/__clerk/(.*)",
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/(api|trpc)(.*)",
   ],
