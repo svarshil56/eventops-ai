@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 
 const aboutUrl = "https://www.ifest26.in/about";
@@ -46,9 +47,12 @@ export function FestivalDashboard() {
               <a href={aboutUrl} target="_blank" rel="noopener noreferrer" className="rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[#1B1B1B] px-4 py-2.5 text-xs font-medium text-[#D2D2D2] transition-colors hover:bg-[#252525] hover:text-[#E3DAC9]">
                 Official About page ↗
               </a>
-              <a href={teaserUrl} target="_blank" rel="noopener noreferrer" className="rounded-[var(--radius-control)] bg-[#FB3640] px-4 py-2.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#E52C36]">
-                Watch teaser ↗
-              </a>
+              <Link
+                href="/chat"
+                className="rounded-[var(--radius-control)] bg-[#FB3640] px-4 py-2.5 text-xs font-semibold text-[#0A0A0A] transition hover:bg-[#E52C36]"
+              >
+                Chat with SAARTHI →
+              </Link>
             </div>
           </div>
         </section>
