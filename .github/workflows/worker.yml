@@ -1,0 +1,52 @@
+name: SAARTHI Scheduled Worker (Free)
+
+on:
+  schedule:
+    # Runs every 15 minutes (matches default ALERT_MONITOR_INTERVAL_MINUTES=15)
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saarthi-worker
+  cancel-in-progress: false
+
+jobs:
+  worker-cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      APP_ENV: production
+      DEMO_MODE: "false"
+      APP_DEBUG: "false"
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      STATE_DATABASE_URL: ${{ secrets.STATE_DATABASE_URL }}
+      VECTOR_STORE_PROVIDER: qdrant
+      QDRANT_URL: ${{ secrets.QDRANT_URL }}
+      QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+      QDRANT_COLLECTION_NAME: ${{ secrets.QDRANT_COLLECTION_NAME }}
+      QDRANT_NAMESPACE: ${{ secrets.QDRANT_NAMESPACE }}
+      EMBEDDING_PROVIDER: gemini
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      EMBEDDING_MODEL_NAME: gemini-embedding-001
+      CORS_ORIGINS: ${{ secrets.CORS_ORIGINS }}
+      CLERK_AUTH_ENABLED: "true"
+      CLERK_JWKS_URL: ${{ secrets.CLERK_JWKS_URL }}
+      CLERK_ISSUER: ${{ secrets.CLERK_ISSUER }}
+      CLERK_AUTHORIZED_PARTIES: ${{ secrets.CLERK_AUTHORIZED_PARTIES }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.lock.txt
+      - name: Install backend dependencies
+        run: pip install --no-cache-dir -r requirements.lock.txt
+      - name: Run one durable worker cycle
+        run: python -m app.worker --once
